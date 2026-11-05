@@ -7,6 +7,8 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\LoginLogController;
 use App\Http\Controllers\ActivityLogController;
+use App\Http\Controllers\CriteriaController;
+use App\Http\Controllers\UnitController;
 
 // Redirect halaman utama
 Route::get('/', function () {
@@ -97,6 +99,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/activity-logs/{activityLog}', [ActivityLogController::class, 'show'])
         ->middleware('permission:activity-logs.detail')
         ->name('activity-logs.show');
+
+    // Criteria Management
+    Route::resource('criterias', CriteriaController::class);
+    // Unit Management
+    Route::resource('units', UnitController::class);
 
     // Testing
     Route::view('/larkon-test', 'larkon-test');

@@ -116,6 +116,8 @@
                             <th>Role</th>
                             <th style="width: 170px;">Last Login</th>
                             <th style="width: 150px;">Terdaftar</th>
+                            <th>Created By</th>
+                            <th>Updated By</th>
                             <th class="text-center" style="width: 150px;">Aksi</th>
                         </tr>
                     </thead>
@@ -190,6 +192,33 @@
                                 <td>
                                     {{ $user->created_at?->format('d M Y') ?? '-' }}
                                 </td>
+                                {{-- Created By --}}
+                                <td>
+                                    @if ($user->creator)
+                                        <div class="fw-medium text-dark">
+                                            {{ $user->creator->name }}
+                                        </div>
+                                        <small class="text-muted">
+                                            {{ $user->created_at?->format('d/m/Y') ?? '-' }}
+                                        </small>
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
+                                </td>
+
+                                {{-- Updated By --}}
+                                <td>
+                                    @if ($user->updater)
+                                        <div class="fw-medium text-dark">
+                                            {{ $user->updater->name }}
+                                        </div>
+                                        <small class="text-muted">
+                                            {{ $user->updated_at?->format('d/m/Y') ?? '-' }}
+                                        </small>
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
+                                </td>
 
                                 {{-- Action --}}
                                 <td>
@@ -237,7 +266,7 @@
 
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center py-5">
+                                <td colspan="9" class="text-center py-5">
                                     <iconify-icon icon="solar:users-group-rounded-linear" class="fs-40 text-muted">
                                     </iconify-icon>
 

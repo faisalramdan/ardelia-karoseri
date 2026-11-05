@@ -151,6 +151,8 @@
                             <th>Kriteria</th>
 
                             <th>Satuan</th>
+                            <th>Created By</th>
+                            <th>Updated By</th>
                             <th class="text-center" style="width: 150px;">Aksi</th>
                         </tr>
                     </thead>
@@ -189,6 +191,33 @@
                                 <td>
                                     {{ $item->unit?->name ?? '-' }}
                                 </td>
+                                {{-- Created By --}}
+                                <td>
+                                    @if ($item->creator)
+                                        <div class="fw-medium text-dark">
+                                            {{ $item->creator->name }}
+                                        </div>
+                                        <small class="text-muted">
+                                            {{ $item->created_at?->format('d/m/Y') ?? '-' }}
+                                        </small>
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
+                                </td>
+
+                                {{-- Updated By --}}
+                                <td>
+                                    @if ($item->updater)
+                                        <div class="fw-medium text-dark">
+                                            {{ $item->updater->name }}
+                                        </div>
+                                        <small class="text-muted">
+                                            {{ $item->updated_at?->format('d/m/Y') ?? '-' }}
+                                        </small>
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
+                                </td>
 
                                 <td>
                                     <div class="d-flex gap-2 justify-content-center">
@@ -226,7 +255,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center py-5">
+                                <td colspan="8" class="text-center py-5">
                                     <iconify-icon icon="solar:box-minimalistic-linear" class="fs-40 text-muted"></iconify-icon>
 
                                     <h5 class="mt-2">Belum Ada Data Barang</h5>

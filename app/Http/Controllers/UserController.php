@@ -8,11 +8,17 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Spatie\Permission\Models\Role;
 
+
 class UserController extends Controller
 {
     public function index(Request $request)
     {
-        $users = User::with(['roles', 'lastLogin'])
+        $users = User::with([
+            'roles',
+            'lastLogin',
+            'creator',
+            'updater',
+        ])
             ->when($request->filled('search'), function ($query) use ($request) {
                 $search = $request->search;
 
@@ -77,6 +83,12 @@ class UserController extends Controller
 
     public function show(User $user)
     {
+        // Load relasi yang dibutuhkan
+        $user->load([
+            'roles',
+            'creator',
+            'updater',
+        ]);
         // Administrator tidak boleh melihat detail akun Super Admin
         if (
             $user->hasRole('Super Admin') &&

@@ -14,7 +14,12 @@ class ItemController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Item::with(['criteria', 'unit']);
+        $query = Item::with([
+            'criteria',
+            'unit',
+            'creator',
+            'updater',
+        ]);
 
         // Fitur Pencarian Nama / SKU
         if ($request->filled('search')) {
@@ -97,7 +102,12 @@ class ItemController extends Controller
 
     private function filteredItems(Request $request)
     {
-        $query = Item::with(['criteria', 'unit']);
+        $query = Item::with([
+            'criteria',
+            'unit',
+            'creator',
+            'updater',
+        ]);
 
         // Pencarian Nama / SKU
         if ($request->filled('search')) {

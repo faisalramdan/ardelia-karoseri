@@ -80,6 +80,27 @@
                             {{ $user->updated_at?->format('d M Y H:i') }}
                         </div>
                     </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 text-muted">Created By</div>
+                        <div class="col-md-8 fw-medium">
+                            @if ($user->creator)
+                                {{ $user->creator->name }}
+                            @else
+                                <span class="text-muted">-</span>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4 text-muted">Updated By</div>
+                        <div class="col-md-8 fw-medium">
+                            @if ($user->updater)
+                                {{ $user->updater->name }}
+                            @else
+                                <span class="text-muted">-</span>
+                            @endif
+                        </div>
+                    </div>
 
                     <hr>
 

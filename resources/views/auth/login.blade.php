@@ -1,12 +1,17 @@
+@php
+    $websiteSetting = \App\Models\WebsiteSetting::first();
+@endphp
 <!DOCTYPE html>
 <html lang="id" class="h-100">
 
 <head>
     <meta charset="utf-8" />
-    <title>Login | Industri Ardelia Karoseri System</title>
+    <title>Login | {{ $websiteSetting?->name ?? config('app.name') }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <link rel="shortcut icon" href="{{ asset('assets/images/favicon.ico') }}">
+    <link rel="shortcut icon" href="{{ $websiteSetting?->favicon
+    ? \Illuminate\Support\Facades\Storage::url($websiteSetting->favicon)
+    : asset('assets/images/favicon.ico') }}">
 
     <link href="{{ asset('assets/css/vendor.min.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/css/icons.min.css') }}" rel="stylesheet">
@@ -32,11 +37,27 @@
                                 {{-- Logo --}}
                                 <div class="auth-logo mb-4">
                                     <a href="{{ route('login') }}" class="logo-dark">
-                                        <img src="{{ asset('assets/images/logo-dark.png') }}" height="32" alt="Logo">
+                                        @if ($websiteSetting?->website_logo)
+                                            <img src="{{ \Illuminate\Support\Facades\Storage::url($websiteSetting->website_logo) }}"
+                                                style="height: 100px; max-width: 300px; width: auto; object-fit: contain;"
+                                                alt="{{ $websiteSetting->name }}">
+                                        @else
+                                            <img src="{{ asset('assets/images/logo-dark.png') }}"
+                                                style="height: 100px; max-width: 300px; width: auto; object-fit: contain;"
+                                                alt="Logo">
+                                        @endif
                                     </a>
 
                                     <a href="{{ route('login') }}" class="logo-light">
-                                        <img src="{{ asset('assets/images/logo-light.png') }}" height="32" alt="Logo">
+                                        @if ($websiteSetting?->website_logo)
+                                            <img src="{{ \Illuminate\Support\Facades\Storage::url($websiteSetting->website_logo) }}"
+                                                style="height: 100px; max-width: 300px; width: auto; object-fit: contain;"
+                                                alt="{{ $websiteSetting->name }}">
+                                        @else
+                                            <img src="{{ asset('assets/images/logo-light.png') }}"
+                                                style="height: 100px; max-width: 300px; width: auto; object-fit: contain;"
+                                                alt="Logo">
+                                        @endif
                                     </a>
                                 </div>
 
@@ -44,7 +65,7 @@
 
                                 <p class="text-muted mt-1 mb-4">
                                     Silakan login menggunakan email dan password
-                                    untuk mengakses Sistem Industri Ardelia Karoseri.
+                                    untuk mengakses {{ $websiteSetting?->name ?? config('app.name') }}.
                                 </p>
 
                                 {{-- Session Status --}}
@@ -119,7 +140,8 @@
                                 </div>
 
                                 <p class="text-muted text-center mt-3">
-                                    &copy; {{ date('Y') }} Karoseri.
+                                    &copy; {{ date('Y') }}
+                                    {{ $websiteSetting?->name ?? config('app.name') }}.
                                     All rights reserved.
                                 </p>
 

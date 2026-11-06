@@ -22,6 +22,7 @@ class PermissionSeeder extends Seeder
             'permissions',
             'login-logs',
             'activity-logs',
+            'website-settings',
         ];
 
         $actions = [
@@ -45,6 +46,14 @@ class PermissionSeeder extends Seeder
                 if (
                     in_array($module, ['login-logs', 'activity-logs'])
                     && !in_array($action, ['view', 'detail'])
+                ) {
+                    continue;
+                }
+
+                // Website Setting hanya membutuhkan view dan edit
+                if (
+                    $module === 'website-settings'
+                    && !in_array($action, ['view', 'edit'])
                 ) {
                     continue;
                 }

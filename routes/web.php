@@ -9,6 +9,7 @@ use App\Http\Controllers\LoginLogController;
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\CriteriaController;
 use App\Http\Controllers\UnitController;
+use App\Http\Controllers\WebsiteSettingController;
 
 // Redirect halaman utama
 Route::get('/', function () {
@@ -104,6 +105,15 @@ Route::middleware('auth')->group(function () {
     Route::resource('criterias', CriteriaController::class);
     // Unit Management
     Route::resource('units', UnitController::class);
+
+    // Website Setting
+    Route::get('/website-settings', [WebsiteSettingController::class, 'index'])
+        ->middleware('permission:website-settings.view')
+        ->name('website-settings.index');
+
+    Route::put('/website-settings', [WebsiteSettingController::class, 'update'])
+        ->middleware('permission:website-settings.edit')
+        ->name('website-settings.update');
 
     // Testing
     Route::view('/larkon-test', 'larkon-test');

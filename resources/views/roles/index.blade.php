@@ -67,6 +67,8 @@
                             <th>Nama Role</th>
                             <th width="150">Jumlah User</th>
                             <th width="160">Permission</th>
+                            <th>Created By</th>
+                            <th>Updated By</th>
                             <th width="150" class="text-center">Aksi</th>
                         </tr>
                     </thead>
@@ -101,6 +103,33 @@
                                         {{ $role->permissions_count ?? $role->permissions->count() }}
                                         Permission
                                     </span>
+                                </td>
+                                {{-- Created By --}}
+                                <td>
+                                    @if ($role->creator)
+                                        <div class="fw-medium text-dark">
+                                            {{ $role->creator->name }}
+                                        </div>
+                                        <small class="text-muted">
+                                            {{ $role->created_at?->format('d/m/Y H:i:s') ?? '-' }}
+                                        </small>
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
+                                </td>
+
+                                {{-- Updated By --}}
+                                <td>
+                                    @if ($role->updater)
+                                        <div class="fw-medium text-dark">
+                                            {{ $role->updater->name }}
+                                        </div>
+                                        <small class="text-muted">
+                                            {{ $role->updated_at?->format('d/m/Y H:i:s') ?? '-' }}
+                                        </small>
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
                                 </td>
 
                                 <td>
@@ -141,7 +170,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="text-center py-4">
+                                <td colspan="7" class="text-center py-4">
                                     Belum ada Role.
                                 </td>
                             </tr>

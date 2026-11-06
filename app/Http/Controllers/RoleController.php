@@ -16,7 +16,11 @@ class RoleController extends Controller
      */
     public function index()
     {
-        $roles = Role::with('permissions')
+        $roles = Role::with([
+            'permissions',
+            'creator',
+            'updater',
+        ])
             ->withCount('users')
             ->orderBy('name')
             ->paginate(10);

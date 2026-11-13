@@ -10,6 +10,8 @@ use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\CriteriaController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\WebsiteSettingController;
+use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\SupplierController;
 
 // Redirect halaman utama
 Route::get('/', function () {
@@ -114,6 +116,45 @@ Route::middleware('auth')->group(function () {
     Route::put('/website-settings', [WebsiteSettingController::class, 'update'])
         ->middleware('permission:website-settings.edit')
         ->name('website-settings.update');
+
+    // Master Customer
+    Route::middleware(['permission:customers.view'])->group(function () {
+        Route::get('/customers', [CustomerController::class, 'index'])
+            ->name('customers.index');
+
+        Route::get('/customers/create', [CustomerController::class, 'create'])
+            ->middleware('permission:customers.create')
+            ->name('customers.create');
+
+        Route::post('/customers', [CustomerController::class, 'store'])
+            ->middleware('permission:customers.create')
+            ->name('customers.store');
+
+        Route::get('/customers/{customer}', [CustomerController::class, 'show'])
+            ->middleware('permission:customers.detail')
+            ->name('customers.show');
+
+        Route::get('/customers/{customer}/edit', [CustomerController::class, 'edit'])
+            ->middleware('permission:customers.edit')
+            ->name('customers.edit');
+
+        Route::put('/customers/{customer}', [CustomerController::class, 'update'])
+            ->middleware('permission:customers.edit')
+            ->name('customers.update');
+
+        Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])
+            ->middleware('permission:customers.delete')
+            ->name('customers.destroy');
+    });
+
+
+    Route::resource('suppliers', SupplierController::class)
+        ->middlewareFor('index', 'permission:suppliers.view')
+        ->middlewareFor(['create', 'store'], 'permission:suppliers.create')
+        ->middlewareFor('show', 'permission:suppliers.detail')
+        ->middlewareFor(['edit', 'update'], 'permission:suppliers.edit')
+        ->middlewareFor('destroy', 'permission:suppliers.delete');
+
 
     // Testing
     Route::view('/larkon-test', 'larkon-test');

@@ -16,6 +16,8 @@ class PermissionSeeder extends Seeder
             'dashboard',
             'items',
             'criterias',
+            'customers',
+            'suppliers',
             'units',
             'users',
             'roles',
@@ -54,6 +56,21 @@ class PermissionSeeder extends Seeder
                 if (
                     $module === 'website-settings'
                     && !in_array($action, ['view', 'edit'])
+                ) {
+                    continue;
+                }
+                // Customer tidak membutuhkan approval
+                if (
+                    $module === 'customers'
+                    && $action === 'approval'
+                ) {
+                    continue;
+                }
+
+                // Supplier tidak membutuhkan approval
+                if (
+                    $module === 'suppliers'
+                    && $action === 'approval'
                 ) {
                     continue;
                 }

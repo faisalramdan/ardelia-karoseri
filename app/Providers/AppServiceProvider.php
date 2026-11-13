@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Customer;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\View;
@@ -14,6 +15,7 @@ use Illuminate\Auth\Events\Logout;
 use App\Models\ActivityLog;
 use App\Models\Item;
 use App\Models\User;
+use App\Models\Supplier;
 use App\Observers\ActivityLogObserver;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
@@ -23,6 +25,7 @@ use App\Models\WebsiteSetting;
 
 use App\Models\LoginLog;
 use App\View\Composers\MenuComposer;
+
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -109,6 +112,13 @@ class AppServiceProvider extends ServiceProvider
 
         });
 
+        View::composer('layouts.partials.sidebar', function ($view) {
+            $view->with(
+                'websiteSetting',
+                WebsiteSetting::first()
+            );
+        });
+
         //Activity Log Observer
         ActivityLog::observe(ActivityLogObserver::class);
         Item::observe(ActivityLogObserver::class);
@@ -118,5 +128,7 @@ class AppServiceProvider extends ServiceProvider
         Criteria::observe(ActivityLogObserver::class);
         Unit::observe(ActivityLogObserver::class);
         WebsiteSetting::observe(ActivityLogObserver::class);
+        Customer::observe(ActivityLogObserver::class);
+        Supplier::observe(ActivityLogObserver::class);
     }
 }

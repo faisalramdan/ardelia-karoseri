@@ -22,6 +22,7 @@ use Spatie\Permission\Models\Permission;
 use App\Models\Criteria;
 use App\Models\Unit;
 use App\Models\WebsiteSetting;
+use App\Models\Pic;
 
 use App\Models\LoginLog;
 use App\View\Composers\MenuComposer;
@@ -130,5 +131,6 @@ class AppServiceProvider extends ServiceProvider
         WebsiteSetting::observe(ActivityLogObserver::class);
         Customer::observe(ActivityLogObserver::class);
         Supplier::observe(ActivityLogObserver::class);
+        Pic::observe(ActivityLogObserver::class);
     }
 }

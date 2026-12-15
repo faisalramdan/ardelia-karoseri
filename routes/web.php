@@ -12,6 +12,7 @@ use App\Http\Controllers\UnitController;
 use App\Http\Controllers\WebsiteSettingController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\PicController;
 
 // Redirect halaman utama
 Route::get('/', function () {
@@ -154,6 +155,42 @@ Route::middleware('auth')->group(function () {
         ->middlewareFor('show', 'permission:suppliers.detail')
         ->middlewareFor(['edit', 'update'], 'permission:suppliers.edit')
         ->middlewareFor('destroy', 'permission:suppliers.delete');
+
+    // Master PIC
+    Route::prefix('pics')->name('pics.')->group(function () {
+
+        Route::get('/', [PicController::class, 'index'])
+            ->middleware('permission:pics.view')
+            ->name('index');
+
+        Route::get('/create', [PicController::class, 'create'])
+            ->middleware('permission:pics.create')
+            ->name('create');
+
+        Route::post('/', [PicController::class, 'store'])
+            ->middleware('permission:pics.create')
+            ->name('store');
+
+        Route::get('/{pic}', [PicController::class, 'show'])
+            ->middleware('permission:pics.detail')
+            ->name('show');
+
+        Route::get('/{pic}/edit', [PicController::class, 'edit'])
+            ->middleware('permission:pics.edit')
+            ->name('edit');
+
+        Route::put('/{pic}', [PicController::class, 'update'])
+            ->middleware('permission:pics.edit')
+            ->name('update');
+
+        Route::delete('/{pic}', [PicController::class, 'destroy'])
+            ->middleware('permission:pics.delete')
+            ->name('destroy');
+
+        Route::patch('/{pic}/activate', [PicController::class, 'activate'])
+            ->middleware('permission:pics.edit')
+            ->name('activate');
+    });
 
 
     // Testing

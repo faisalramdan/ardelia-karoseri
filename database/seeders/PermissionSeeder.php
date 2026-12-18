@@ -26,6 +26,7 @@ class PermissionSeeder extends Seeder
             'activity-logs',
             'website-settings',
             'pics',
+            'projects',
         ];
 
         $actions = [
@@ -78,6 +79,13 @@ class PermissionSeeder extends Seeder
                 // PIC tidak membutuhkan approval
                 if (
                     $module === 'pics'
+                    && $action === 'approval'
+                ) {
+                    continue;
+                }
+                // Project tidak membutuhkan approval
+                if (
+                    $module === 'projects'
                     && $action === 'approval'
                 ) {
                     continue;

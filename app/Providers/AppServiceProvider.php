@@ -23,6 +23,7 @@ use App\Models\Criteria;
 use App\Models\Unit;
 use App\Models\WebsiteSetting;
 use App\Models\Pic;
+use App\Models\Project;
 
 use App\Models\LoginLog;
 use App\View\Composers\MenuComposer;
@@ -132,5 +133,6 @@ class AppServiceProvider extends ServiceProvider
         Customer::observe(ActivityLogObserver::class);
         Supplier::observe(ActivityLogObserver::class);
         Pic::observe(ActivityLogObserver::class);
+        Project::observe(ActivityLogObserver::class);
     }
 }

@@ -13,6 +13,7 @@ use App\Http\Controllers\WebsiteSettingController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\PicController;
+use App\Http\Controllers\ProjectController;
 
 // Redirect halaman utama
 Route::get('/', function () {
@@ -190,6 +191,49 @@ Route::middleware('auth')->group(function () {
         Route::patch('/{pic}/activate', [PicController::class, 'activate'])
             ->middleware('permission:pics.edit')
             ->name('activate');
+    });
+
+    // Master Project
+    Route::prefix('projects')->name('projects.')->group(function () {
+
+        // Daftar Project
+        Route::get('/', [ProjectController::class, 'index'])
+            ->middleware('permission:projects.view')
+            ->name('index');
+
+        // Tambah Project
+        Route::get('/create', [ProjectController::class, 'create'])
+            ->middleware('permission:projects.create')
+            ->name('create');
+
+        Route::post('/', [ProjectController::class, 'store'])
+            ->middleware('permission:projects.create')
+            ->name('store');
+
+        // Detail Project
+        Route::get('/{project}', [ProjectController::class, 'show'])
+            ->middleware('permission:projects.detail')
+            ->name('show');
+
+        // Edit Project
+        Route::get('/{project}/edit', [ProjectController::class, 'edit'])
+            ->middleware('permission:projects.edit')
+            ->name('edit');
+
+        Route::put('/{project}', [ProjectController::class, 'update'])
+            ->middleware('permission:projects.edit')
+            ->name('update');
+
+        // Nonaktifkan Project
+        Route::delete('/{project}', [ProjectController::class, 'destroy'])
+            ->middleware('permission:projects.delete')
+            ->name('destroy');
+
+        // Aktifkan kembali Project
+        Route::patch('/{project}/activate', [ProjectController::class, 'activate'])
+            ->middleware('permission:projects.edit')
+            ->name('activate');
+
     });
 
 

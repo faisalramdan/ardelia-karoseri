@@ -4,43 +4,15 @@
     <div class="logo-box">
 
         <a href="{{ route('dashboard') }}" class="logo-dark">
+            <img src="{{ asset('assets/images/ard-white.png') }}" class="logo-sm" alt="Logo">
 
-            {{-- Logo kecil --}}
-            @if ($websiteSetting?->website_logo)
-                <img src="{{ \Illuminate\Support\Facades\Storage::url($websiteSetting->website_logo) }}"
-                    alt="{{ $websiteSetting->name }}" style="max-height: 100px; max-width: 300px; width: auto;">
-            @else
-                <img src="{{ asset('assets/images/logo-sm.png') }}" class="logo-sm" alt="Logo">
-            @endif
-
-            {{-- Logo besar --}}
-            @if ($websiteSetting?->website_logo)
-                <img src="{{ \Illuminate\Support\Facades\Storage::url($websiteSetting->website_logo) }}" class="logo-lg"
-                    alt="{{ $websiteSetting->name }}">
-            @else
-                <img src="{{ asset('assets/images/logo-dark.png') }}" class="logo-lg" alt="Logo">
-            @endif
-
+            <img src="{{ asset('assets/images/ard-white.png') }}" class="logo-lg" alt="Logo">
         </a>
 
         <a href="{{ route('dashboard') }}" class="logo-light">
+            <img src="{{ asset('assets/images/ard-white.png') }}" class="logo-sm" alt="Logo">
 
-            {{-- Logo kecil --}}
-            @if ($websiteSetting?->website_logo)
-                <img src="{{ \Illuminate\Support\Facades\Storage::url($websiteSetting->website_logo) }}"
-                    alt="{{ $websiteSetting->name }}" style="max-height: 100px; max-width: 300px; width: auto;">
-            @else
-                <img src="{{ asset('assets/images/logo-sm.png') }}" class="logo-sm" alt="Logo">
-            @endif
-
-            {{-- Logo besar --}}
-            @if ($websiteSetting?->website_logo)
-                <img src="{{ \Illuminate\Support\Facades\Storage::url($websiteSetting->website_logo) }}" class="logo-lg"
-                    alt="{{ $websiteSetting->name }}">
-            @else
-                <img src="{{ asset('assets/images/logo-light.png') }}" class="logo-lg" alt="Logo">
-            @endif
-
+            <img src="{{ asset('assets/images/ard-white.png') }}" class="logo-lg" alt="Logo">
         </a>
 
     </div>

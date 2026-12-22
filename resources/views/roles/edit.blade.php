@@ -6,7 +6,12 @@
 @section('content')
 
 @php
-    $checkedPermissions = old('permissions', $selectedPermissions);
+    $isProtectedRole = $isProtectedRole ?? ($role->name === 'Super Admin');
+    $visiblePermissions = collect($groupedPermissions)->flatten(1)->pluck('name')->all();
+    $checkedPermissions = $isProtectedRole
+        ? $visiblePermissions
+        : (array) old('permissions', session()->hasOldInput() ? [] : $selectedPermissions);
+    $hiddenCount = count(array_diff($selectedPermissions, $visiblePermissions));
     $availableCount = collect($groupedPermissions)->flatten(1)->count();
     $selectedCount = collect($groupedPermissions)
         ->flatten(1)
@@ -197,7 +202,8 @@
                                 name="name"
                                 class="form-control @error('name') is-invalid @enderror"
                                 placeholder="e.g. Admin Gudang"
-                                value="{{ old('name', $role->name) }}"
+                                value="{{ $isProtectedRole ? $role->name : old('name', $role->name) }}"
+                                @readonly($isProtectedRole)
                                 maxlength="255"
                                 required
                             >
@@ -211,6 +217,13 @@
                             </small>
                         </div>
 
+                        @if ($isProtectedRole)
+                            <div class="alert alert-info small">
+                                <i class="ti ti-lock me-1"></i> Protected System Role. Name and permissions cannot be reduced. Saving synchronizes all web permissions.
+                            </div>
+                        @elseif ($hiddenCount > 0)
+                            <div class="alert alert-info small">{{ $hiddenCount }} hidden permission(s) will be retained.</div>
+                        @endif
                         <hr>
 
                         <div class="mb-3">
@@ -235,6 +248,10 @@
                                 </div>
                             </div>
                         </div>
+
+                        @if ($errors->has('permissions.*'))
+                            <div class="alert alert-danger mt-3">{{ $errors->first('permissions.*') }}</div>
+                        @endif
 
                         @error('permissions')
                             <div class="alert alert-danger mt-3">
@@ -345,7 +362,7 @@
 
                                         <button type="button"
                                             class="btn btn-sm btn-outline-danger"
-                                            data-select-all>
+                                            data-select-all @disabled($isProtectedRole)>
                                             {{ $groupSelected === count($permissions) && count($permissions) > 0 ? 'Unselect All' : 'Select All' }}
                                         </button>
 
@@ -375,9 +392,14 @@
                                                     'detail' => 'Detail',
                                                     'approval' => 'Approval',
                                                     'manage' => 'Manage',
+                                                    'complete' => 'Complete',
+                                                    'cancel' => 'Cancel',
+                                                    'print' => 'Print',
+                                                    'view-price' => 'View Price',
+                                                    'edit-price' => 'Edit Price',
                                                 ];
 
-                                                $actionLabel = $actionLabels[$action] ?? ucfirst($action);
+                                                $actionLabel = $actionLabels[$action] ?? ucwords(str_replace('-', ' ', $action));
                                             @endphp
 
                                             <div class="col-xl-4 col-md-6">
@@ -389,6 +411,7 @@
                                                         type="checkbox"
                                                         class="form-check-input permission-checkbox"
                                                         name="permissions[]"
+                                                        @disabled($isProtectedRole)
                                                         value="{{ $permission->name }}"
                                                         id="permission_{{ $permission->id }}"
                                                         {{ in_array($permission->name, $checkedPermissions) ? 'checked' : '' }}
@@ -401,8 +424,13 @@
                                                         </div>
 
                                                         <div class="permission-item-description">
-                                                            Access control for {{ strtolower($actionLabel) }}
-                                                            {{ strtolower($groupName) }}
+                                                            @if ($permission->name === 'job-orders.view-price')
+                                                                View project prices and restricted documents.
+                                                            @elseif ($permission->name === 'job-orders.edit-price')
+                                                                Change project prices with View Price access.
+                                                            @else
+                                                                Access control for {{ strtolower($actionLabel) }} {{ strtolower($groupName) }}
+                                                            @endif
                                                         </div>
                                                     </div>
 
@@ -474,7 +502,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const selectButton = group.querySelector('[data-select-all]');
 
             selectButton.textContent =
-                checked === total && total > 0 ? 'Unselect All' : 'Select All';
+                selectButton.disabled ? 'Locked' : (checked === total && total > 0 ? 'Unselect All' : 'Select All');
         });
     }
 
@@ -495,7 +523,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             event.stopPropagation();
 
-            const checkboxes = group.querySelectorAll('.permission-checkbox');
+            const checkboxes = group.querySelectorAll('.permission-checkbox:not(:disabled)');
 
             const allChecked = Array.from(checkboxes).every(function (checkbox) {
                 return checkbox.checked;

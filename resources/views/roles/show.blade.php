@@ -5,10 +5,19 @@
 @section('content')
 
     @php
+        $actor = auth()->user();
+        $actorIsSuper = $actor->hasRole('Super Admin', 'web');
+        $actorPermissions = $actor->getAllPermissions()->where('guard_name', 'web')->pluck('name')->all();
+        $protectedRole = $role->name === 'Super Admin';
+                            $canManageRole = $role->guard_name === 'web' && ($actorIsSuper || (!$protectedRole && empty(array_diff($role->permissions->where('guard_name', 'web')->pluck('name')->all(), $actorPermissions))));
+        $canEditRole = $canManageRole && $actor->can('roles.edit');
+        $menuNames = \App\Models\Menu::whereNotNull('url')->orderBy('sort')->get()->groupBy(fn($menu) => explode('.', $menu->url)[0]);
+        $moduleLabels = ['job-orders' => 'Job Order', 'items' => 'Master Barang', 'criterias' => 'Master Kriteria', 'units' => 'Master Satuan', 'customers' => 'Master Customer', 'suppliers' => 'Master Supplier', 'pics' => 'Master PIC', 'projects' => 'Master Project', 'users' => 'Data User', 'roles' => 'Role Management', 'website-settings' => 'Website Setting'];
         $groupedPermissions = $role->permissions
             ->sortBy('name')
-            ->groupBy(function ($permission) {
-                return ucfirst(explode('.', $permission->name)[0]);
+            ->groupBy(function ($permission) use ($menuNames, $moduleLabels) {
+                $module = explode('.', $permission->name)[0];
+                return $menuNames->get($module)?->first()?->name ?? $moduleLabels[$module] ?? ucwords(str_replace('-', ' ', $module));
             });
 
         $permissionCount = $role->permissions->count();
@@ -23,6 +32,11 @@
             'detail' => 'Detail',
             'approval' => 'Approval',
             'manage' => 'Manage',
+            'complete' => 'Complete',
+            'cancel' => 'Cancel',
+            'print' => 'Print',
+            'view-price' => 'View Price',
+            'edit-price' => 'Edit Price',
         ];
     @endphp
 
@@ -146,10 +160,12 @@
                     Back to Roles
                 </a>
 
+                @if ($canEditRole)
                 <a href="{{ route('roles.edit', $role->id) }}" class="btn btn-primary">
                     <i class="ti ti-edit me-1"></i>
                     Edit Role
                 </a>
+                @endif
 
             </div>
 
@@ -183,6 +199,9 @@
                                     <h5 class="mb-0">
                                         {{ $role->name }}
                                     </h5>
+                                    @if ($protectedRole)
+                                        <span class="badge bg-info-subtle text-info">Protected Role</span>
+                                    @endif
                                 </div>
                             </div>
                         </div>
@@ -351,7 +370,7 @@
                                     </div>
 
                                     <span class="permission-count">
-                                        {{ $permissions->count() }} / {{ $permissions->count() }}
+                                        {{ $permissions->count() }} assigned
                                     </span>
 
                                 </div>
@@ -368,7 +387,7 @@
                                                 $action = $parts[1] ?? $permission->name;
 
                                                 $actionLabel = $actionLabels[$action]
-                                                    ?? ucfirst($action);
+                                                    ?? ucwords(str_replace('-', ' ', $action));
                                             @endphp
 
                                             <div class="col-xl-4 col-md-6">
@@ -417,10 +436,12 @@
                                     Role ini belum memiliki hak akses.
                                 </p>
 
-                                <a href="{{ route('roles.edit', $role->id) }}" class="btn btn-primary">
+                                @if ($canEditRole)
+                <a href="{{ route('roles.edit', $role->id) }}" class="btn btn-primary">
                                     <i class="ti ti-plus me-1"></i>
                                     Assign Permissions
                                 </a>
+                @endif
 
                             </div>
 
@@ -430,10 +451,12 @@
 
                     <div class="card-footer d-flex justify-content-end">
 
-                        <a href="{{ route('roles.edit', $role->id) }}" class="btn btn-primary">
+                        @if ($canEditRole)
+                <a href="{{ route('roles.edit', $role->id) }}" class="btn btn-primary">
                             <i class="ti ti-edit me-1"></i>
                             Edit Permissions
                         </a>
+                @endif
 
                     </div>
 

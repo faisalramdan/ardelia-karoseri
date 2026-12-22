@@ -24,9 +24,10 @@ use App\Models\Unit;
 use App\Models\WebsiteSetting;
 use App\Models\Pic;
 use App\Models\Project;
-
 use App\Models\LoginLog;
 use App\View\Composers\MenuComposer;
+use App\Models\JobOrder;
+use App\Models\JobOrderDocument;
 
 
 class AppServiceProvider extends ServiceProvider
@@ -133,6 +134,8 @@ class AppServiceProvider extends ServiceProvider
         Customer::observe(ActivityLogObserver::class);
         Supplier::observe(ActivityLogObserver::class);
         Pic::observe(ActivityLogObserver::class);
-        Project::observe(ActivityLogObserver::class);
+        // Activity Log Job Order
+        JobOrder::observe(ActivityLogObserver::class);
+        JobOrderDocument::observe(ActivityLogObserver::class);
     }
 }

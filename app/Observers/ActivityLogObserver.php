@@ -3,29 +3,38 @@
 namespace App\Observers;
 
 use App\Models\ActivityLog;
+use App\Models\JobOrder;
+use App\Models\JobOrderDocument;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 
 class ActivityLogObserver
 {
-    /**
-     * Mencatat data baru.
-     */
+    // ==========================================
+    // CREATED
+    // ==========================================
+
     public function created(Model $model): void
     {
-        $this->writeLog($model, 'Created', [
+        $description = $model instanceof JobOrderDocument
+            ? 'Document Uploaded'
+            : 'Created';
+
+        $this->writeLog($model, $description, [
             'new' => $model->getAttributes(),
         ]);
     }
 
-    /**
-     * Mencatat perubahan data.
-     */
+    // ==========================================
+    // UPDATED
+    // ==========================================
+
     public function updated(Model $model): void
     {
         $changes = $model->getChanges();
 
-        // Hapus updated_at agar tidak memenuhi log
+        // Abaikan perubahan timestamp.
+
         unset($changes['updated_at']);
 
         if (empty($changes)) {
@@ -35,47 +44,231 @@ class ActivityLogObserver
         $original = [];
 
         foreach (array_keys($changes) as $key) {
+
             $original[$key] = $model->getRawOriginal($key);
+
         }
 
-        $this->writeLog($model, 'Updated', [
+        $description = 'Updated';
+
+        // ==========================================
+        // KHUSUS JOB ORDER
+        // ==========================================
+
+        if ($model instanceof JobOrder) {
+
+            // Perubahan status Job Order.
+
+            if (array_key_exists('status', $changes)) {
+
+                $description = match ($changes['status']) {
+
+                    JobOrder::STATUS_COMPLETED => 'Completed',
+
+                    JobOrder::STATUS_CANCELLED => 'Cancelled',
+
+                    default => 'Status Updated',
+
+                };
+
+            } elseif (array_key_exists('project_price', $changes)) {
+
+                $description = 'Price Updated';
+
+            }
+
+        }
+
+        // ==========================================
+        // KHUSUS DOKUMEN JOB ORDER
+        // ==========================================
+
+        if ($model instanceof JobOrderDocument) {
+
+            $description = 'Document Updated';
+
+        }
+
+        $this->writeLog($model, $description, [
+
             'old' => $original,
+
             'new' => $changes,
+
         ]);
     }
 
-    /**
-     * Mencatat penghapusan data.
-     */
+    // ==========================================
+    // DELETED
+    // ==========================================
+
     public function deleted(Model $model): void
     {
-        $this->writeLog($model, 'Deleted', [
+        $description = $model instanceof JobOrderDocument
+            ? 'Document Deleted'
+            : 'Deleted';
+
+        $this->writeLog($model, $description, [
+
             'old' => $model->getAttributes(),
+
         ]);
     }
 
-    /**
-     * Menyimpan Activity Log ke database.
-     */
+    // ==========================================
+    // PROTEKSI DATA SENSITIF
+    // ==========================================
+
+    private function sanitizeProperties(
+        Model $model,
+        array $properties
+    ): array {
+
+        foreach (['old', 'new'] as $section) {
+
+            if (!isset($properties[$section])) {
+                continue;
+            }
+
+            /// ==========================================
+// PROTEKSI DATA JOB ORDER
+// ==========================================
+
+            if ($model instanceof JobOrder) {
+
+                // Abaikan atribut Konsumen yang sudah tidak digunakan.
+                unset($properties[$section]['consumer_id']);
+
+                // Proteksi Harga Project.
+                if (
+                    array_key_exists(
+                        'project_price',
+                        $properties[$section]
+                    )
+                ) {
+
+                    $properties[$section]['project_price'] =
+                        '[Restricted]';
+
+                }
+
+            }
+
+            // ==========================================
+            // PROTEKSI DOKUMEN JOB ORDER
+            // ==========================================
+
+            if ($model instanceof JobOrderDocument) {
+
+                $allowedFields = [
+
+                    'id',
+                    'job_order_id',
+                    'created_by',
+                    'updated_by',
+                    'created_at',
+
+                ];
+
+                $properties[$section] = array_intersect_key(
+
+                    $properties[$section],
+
+                    array_flip($allowedFields)
+
+                );
+
+            }
+
+        }
+
+        return $properties;
+    }
+
+    // ==========================================
+    // WRITE ACTIVITY LOG
+    // ==========================================
+
     private function writeLog(
         Model $model,
         string $description,
         array $properties
     ): void {
-        // Hindari mencatat ActivityLog itu sendiri
+
+        // Hindari pencatatan ActivityLog itu sendiri.
+
         if ($model instanceof ActivityLog) {
             return;
         }
 
+        // ==========================================
+        // NAMA MODUL
+        // ==========================================
+
+        $logName = class_basename($model);
+
+        // ==========================================
+        // REFERENSI JOB ORDER
+        // ==========================================
+
+        if ($model instanceof JobOrder) {
+
+            $properties['job_order_id'] = $model->getKey();
+
+            $properties['job_order_number'] =
+                $model->job_order_number;
+
+        }
+
+        if ($model instanceof JobOrderDocument) {
+
+            // Gabungkan aktivitas dokumen
+            // ke dalam modul JobOrder.
+
+            $logName = 'JobOrder';
+
+            $properties['job_order_id'] =
+                $model->job_order_id;
+
+            $properties['document_id'] =
+                $model->getKey();
+
+        }
+
+        // ==========================================
+        // SANITASI DATA
+        // ==========================================
+
+        $properties = $this->sanitizeProperties(
+
+            $model,
+
+            $properties
+
+        );
+
+        // ==========================================
+        // SIMPAN ACTIVITY LOG
+        // ==========================================
+
         ActivityLog::create([
+
             'user_id' => Auth::id(),
-            'log_name' => class_basename($model),
+
+            'log_name' => $logName,
+
             'description' => $description,
+
             'subject_type' => get_class($model),
+
             'subject_id' => $model->getKey(),
+
             'properties' => $properties,
+
             'ip_address' => request()->ip(),
+
             'user_agent' => request()->userAgent(),
+
         ]);
     }
 }

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use App\Models\Traits\HasUserTracking;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Project extends Model
 {
@@ -71,5 +72,17 @@ class Project extends Model
         string $type
     ): Builder {
         return $query->where('project_type', $type);
+    }
+
+    // ==========================================
+// RELATIONSHIP JOB ORDER
+// ==========================================
+
+    public function jobOrders(): HasMany
+    {
+        return $this->hasMany(
+            JobOrder::class,
+            'project_id'
+        );
     }
 }

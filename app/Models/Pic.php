@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\Traits\HasUserTracking;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Pic extends Model
 {
@@ -57,5 +58,17 @@ class Pic extends Model
     public function scopeInactive($query)
     {
         return $query->where('status', false);
+    }
+
+    // ==========================================
+// RELATIONSHIP JOB ORDER
+// ==========================================
+
+    public function jobOrders(): HasMany
+    {
+        return $this->hasMany(
+            JobOrder::class,
+            'pic_id'
+        );
     }
 }

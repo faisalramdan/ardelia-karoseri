@@ -6,9 +6,9 @@
 @section('content')
 
 @php
-    $oldPermissions = old('permissions', []);
+    $oldPermissions = (array) old('permissions', []);
     $availableCount = collect($groupedPermissions)->flatten(1)->count();
-    $selectedCount = count($oldPermissions);
+    $selectedCount = collect($groupedPermissions)->flatten(1)->filter(fn($permission) => in_array($permission->name, $oldPermissions, true))->count();
 @endphp
 
 <style>
@@ -232,6 +232,10 @@
                             </div>
                         </div>
 
+                        @if ($errors->has('permissions.*'))
+                            <div class="alert alert-danger mt-3">{{ $errors->first('permissions.*') }}</div>
+                        @endif
+
                         @error('permissions')
                             <div class="alert alert-danger mt-3">
                                 {{ $message }}
@@ -371,9 +375,14 @@
                                                     'detail' => 'Detail',
                                                     'approval' => 'Approval',
                                                     'manage' => 'Manage',
+                                                    'complete' => 'Complete',
+                                                    'cancel' => 'Cancel',
+                                                    'print' => 'Print',
+                                                    'view-price' => 'View Price',
+                                                    'edit-price' => 'Edit Price',
                                                 ];
 
-                                                $actionLabel = $actionLabels[$action] ?? ucfirst($action);
+                                                $actionLabel = $actionLabels[$action] ?? ucwords(str_replace('-', ' ', $action));
                                             @endphp
 
                                             <div class="col-xl-4 col-md-6">
@@ -397,8 +406,13 @@
                                                         </div>
 
                                                         <div class="permission-item-description">
-                                                            Access control for {{ strtolower($actionLabel) }}
-                                                            {{ strtolower($groupName) }}
+                                                            @if ($permission->name === 'job-orders.view-price')
+                                                                View project prices and restricted documents.
+                                                            @elseif ($permission->name === 'job-orders.edit-price')
+                                                                Change project prices with View Price access.
+                                                            @else
+                                                                Access control for {{ strtolower($actionLabel) }} {{ strtolower($groupName) }}
+                                                            @endif
                                                         </div>
                                                     </div>
 

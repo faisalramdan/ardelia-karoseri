@@ -14,6 +14,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\PicController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\JobOrderController;
 
 // Redirect halaman utama
 Route::get('/', function () {
@@ -120,34 +121,55 @@ Route::middleware('auth')->group(function () {
         ->name('website-settings.update');
 
     // Master Customer
-    Route::middleware(['permission:customers.view'])->group(function () {
-        Route::get('/customers', [CustomerController::class, 'index'])
-            ->name('customers.index');
 
-        Route::get('/customers/create', [CustomerController::class, 'create'])
-            ->middleware('permission:customers.create')
-            ->name('customers.create');
+    // ==========================================
 
-        Route::post('/customers', [CustomerController::class, 'store'])
-            ->middleware('permission:customers.create')
-            ->name('customers.store');
+    Route::prefix('customers')
+        ->name('customers.')
+        ->middleware('permission:customers.view')
+        ->group(function () {
 
-        Route::get('/customers/{customer}', [CustomerController::class, 'show'])
-            ->middleware('permission:customers.detail')
-            ->name('customers.show');
+            // INDEX
+            Route::get('/', [CustomerController::class, 'index'])
+                ->name('index');
 
-        Route::get('/customers/{customer}/edit', [CustomerController::class, 'edit'])
-            ->middleware('permission:customers.edit')
-            ->name('customers.edit');
+            // CREATE
+            Route::get('/create', [CustomerController::class, 'create'])
+                ->middleware('permission:customers.create')
+                ->name('create');
 
-        Route::put('/customers/{customer}', [CustomerController::class, 'update'])
-            ->middleware('permission:customers.edit')
-            ->name('customers.update');
+            // STORE
+            Route::post('/', [CustomerController::class, 'store'])
+                ->middleware('permission:customers.create')
+                ->name('store');
 
-        Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])
-            ->middleware('permission:customers.delete')
-            ->name('customers.destroy');
-    });
+            // DETAIL
+            Route::get('/{customer}', [CustomerController::class, 'show'])
+                ->middleware('permission:customers.detail')
+                ->name('show');
+
+            // EDIT
+            Route::get('/{customer}/edit', [CustomerController::class, 'edit'])
+                ->middleware('permission:customers.edit')
+                ->name('edit');
+
+            // UPDATE
+            Route::put('/{customer}', [CustomerController::class, 'update'])
+                ->middleware('permission:customers.edit')
+                ->name('update');
+
+            // NONAKTIFKAN CUSTOMER
+            Route::delete('/{customer}', [CustomerController::class, 'destroy'])
+                ->middleware('permission:customers.delete')
+                ->name('destroy');
+
+            // AKTIFKAN KEMBALI CUSTOMER
+            Route::patch('/{customer}/activate', [CustomerController::class, 'activate'])
+                ->middleware('permission:customers.edit')
+                ->name('activate');
+
+        });
+
 
 
     Route::resource('suppliers', SupplierController::class)
@@ -235,6 +257,137 @@ Route::middleware('auth')->group(function () {
             ->name('activate');
 
     });
+
+
+    // ==========================================
+// JOB ORDER
+// ==========================================
+
+    Route::prefix('job-orders')
+        ->name('job-orders.')
+        ->controller(JobOrderController::class)
+        ->group(function () {
+
+            // ==========================================
+            // INDEX JOB ORDER
+            // ==========================================
+    
+            Route::get('/', 'index')
+                ->middleware('permission:job-orders.view')
+                ->name('index');
+
+            // ==========================================
+            // CREATE JOB ORDER
+            // ==========================================
+    
+            Route::get('/create', 'create')
+                ->middleware('permission:job-orders.create')
+                ->name('create');
+
+            // ==========================================
+            // STORE JOB ORDER
+            // ==========================================
+    
+            Route::post('/', 'store')
+                ->middleware('permission:job-orders.create')
+                ->name('store');
+
+            // ==========================================
+            // DETAIL JOB ORDER
+            // ==========================================
+    
+            Route::get('/{jobOrder}', 'show')
+                ->middleware('permission:job-orders.detail')
+                ->whereNumber('jobOrder')
+                ->name('show');
+
+            // ==========================================
+            // EDIT JOB ORDER
+            // ==========================================
+    
+            Route::get('/{jobOrder}/edit', 'edit')
+                ->middleware('permission:job-orders.edit')
+                ->whereNumber('jobOrder')
+                ->name('edit');
+
+            // ==========================================
+            // UPDATE JOB ORDER
+            // ==========================================
+    
+            Route::match(
+                ['put', 'patch'],
+                '/{jobOrder}',
+                'update'
+            )
+                ->middleware('permission:job-orders.edit')
+                ->whereNumber('jobOrder')
+                ->name('update');
+
+            // ==========================================
+            // COMPLETE JOB ORDER
+            // ==========================================
+    
+            Route::patch('/{jobOrder}/complete', 'complete')
+                ->middleware('permission:job-orders.complete')
+                ->whereNumber('jobOrder')
+                ->name('complete');
+
+            // ==========================================
+            // CANCEL JOB ORDER
+            // ==========================================
+    
+            Route::patch('/{jobOrder}/cancel', 'cancel')
+                ->middleware('permission:job-orders.cancel')
+                ->whereNumber('jobOrder')
+                ->name('cancel');
+
+            // ==========================================
+            // UPLOAD DOKUMEN
+            // ==========================================
+    
+            Route::post(
+                '/{jobOrder}/documents',
+                'uploadDocuments'
+            )
+                ->middleware('permission:job-orders.edit')
+                ->whereNumber('jobOrder')
+                ->name('documents.store');
+
+            // ==========================================
+            // DOWNLOAD DOKUMEN
+            // ==========================================
+    
+            Route::get(
+                '/{jobOrder}/documents/{document}/download',
+                'downloadDocument'
+            )
+                ->middleware('permission:job-orders.detail')
+                ->whereNumber(['jobOrder', 'document'])
+                ->name('documents.download');
+
+            // ==========================================
+            // DELETE DOKUMEN
+            // ==========================================
+    
+            Route::delete(
+                '/{jobOrder}/documents/{document}',
+                'deleteDocument'
+            )
+                ->middleware('permission:job-orders.edit')
+                ->whereNumber(['jobOrder', 'document'])
+                ->name('documents.destroy');
+
+            // ==========================================
+            // PRINT JOB ORDER
+            // ==========================================
+    
+            Route::get('/{jobOrder}/print', 'print')
+                ->middleware('permission:job-orders.print')
+                ->whereNumber('jobOrder')
+                ->name('print');
+
+        });
+
 
 
     // Testing

@@ -4,6 +4,38 @@
 
 @section('content')
 
+    @php
+        $moduleLabel = static fn($name) => in_array($name, ['JobOrder', 'JobOrderDocument', 'job-orders'], true) ? 'Job Order' : ($name ?? '-');
+        $activityBadge = static fn($description) => match ($description) {
+            'Created', 'Completed', 'Permission Assigned' => 'bg-success-subtle text-success',
+            'Document Uploaded', 'Document Updated', 'Status Updated' => 'bg-info-subtle text-info',
+            'Updated', 'Price Updated' => 'bg-warning-subtle text-warning',
+            'Deleted', 'Cancelled', 'Document Deleted', 'Permission Revoked' => 'bg-danger-subtle text-danger',
+            default => 'bg-secondary-subtle text-secondary',
+        };
+        $jobReference = static function ($log) {
+            $properties = $log->properties ?? [];
+            $isDocument = $log->subject_type === \App\Models\JobOrderDocument::class
+                || $log->log_name === 'JobOrderDocument'
+                || in_array($log->description, ['Document Uploaded', 'Document Updated', 'Document Deleted', 'Document Downloaded'], true);
+            $isJob = in_array($log->log_name, ['JobOrder', 'JobOrderDocument', 'job-orders'], true)
+                || in_array($log->subject_type, [\App\Models\JobOrder::class, \App\Models\JobOrderDocument::class], true);
+            if (!$isJob || !auth()->user()?->can('job-orders.detail')) {
+                return null;
+            }
+            return [
+                'id' => $properties['job_order_id'] ?? data_get($properties, 'new.job_order_id') ?? data_get($properties, 'old.job_order_id') ?? (!$isDocument ? $log->subject_id : null),
+                'number' => $properties['job_order_number'] ?? (!$isDocument ? (data_get($properties, 'new.job_order_number') ?? data_get($properties, 'old.job_order_number')) : null),
+                'document_id' => $isDocument ? ($properties['document_id'] ?? $log->subject_id) : null,
+            ];
+        };
+        $reference = $jobReference($activityLog);
+        $properties = $activityLog->properties ?? [];
+        $oldData = $properties['old'] ?? [];
+        $newData = $properties['new'] ?? [];
+        $permissionData = $properties['permissions'] ?? null;
+    @endphp
+
     <div class="container-fluid">
 
         {{-- Page Title --}}
@@ -46,12 +78,14 @@
 
                     <div class="col-md-4">
                         <label class="text-muted">Modul</label>
-                        <h6>{{ $activityLog->log_name ?? '-' }}</h6>
+                        <h6>{{ $moduleLabel($activityLog->log_name) }}</h6>
                     </div>
 
                     <div class="col-md-4">
                         <label class="text-muted">Aktivitas</label>
-                        <h6>{{ $activityLog->description }}</h6>
+                        <h6><span
+                                class="badge {{ $activityBadge($activityLog->description) }}">{{ $activityLog->description }}</span>
+                        </h6>
                     </div>
 
                     <div class="col-md-4">
@@ -83,6 +117,31 @@
             </div>
         </div>
 
+        @if ($reference)
+            <div class="card">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <h5 class="card-title mb-0">Referensi Job Order</h5>
+                    @if ($reference['id'] && ctype_digit((string) $reference['id']))
+                        <a href="{{ route('job-orders.show', $reference['id']) }}" class="btn btn-sm btn-soft-primary">Detail Job
+                            Order</a>
+                    @endif
+                </div>
+                <div class="card-body row g-3">
+                    <div class="col-md-4"><label class="text-muted">Nomor Job Order</label>
+                        <h6>{{ $reference['number'] ?? '-' }}</h6>
+                    </div>
+                    <div class="col-md-4"><label class="text-muted">ID Job Order</label>
+                        <h6>{{ $reference['id'] ?? '-' }}</h6>
+                    </div>
+                    @if ($reference['document_id'])
+                        <div class="col-md-4"><label class="text-muted">ID Dokumen</label>
+                            <h6>{{ $reference['document_id'] }}</h6>
+                        </div>
+                    @endif
+                </div>
+            </div>
+        @endif
+
         {{-- Detail Perubahan --}}
         <div class="card">
             <div class="card-header">
@@ -90,13 +149,6 @@
             </div>
 
             <div class="card-body">
-
-                @php
-                    $properties = $activityLog->properties ?? [];
-                    $oldData = $properties['old'] ?? [];
-                    $newData = $properties['new'] ?? [];
-                    $permissionData = $properties['permissions'] ?? null;
-                @endphp
 
                 {{-- Data Lama dan Baru --}}
                 @if(!empty($oldData) || !empty($newData))
@@ -122,7 +174,7 @@
                                                 return json_encode($value, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
                                             }
 
-                                            return $value === null ? '-' : (string) $value;
+                                            return is_bool($value) ? ($value ? 'True' : 'False') : ($value === null ? '-' : (string) $value);
                                         };
                                     @endphp
 
@@ -132,11 +184,13 @@
                                         </td>
 
                                         <td>
-                                            <pre class="mb-0 text-wrap">{{ $formatValue($oldValue) }}</pre>
+                                            <pre
+                                                class="mb-0 text-wrap text-break {{ array_key_exists($key, $oldData) && array_key_exists($key, $newData) && $oldValue !== $newValue ? 'text-danger' : '' }}">{{ $formatValue($oldValue) }}</pre>
                                         </td>
 
                                         <td>
-                                            <pre class="mb-0 text-wrap">{{ $formatValue($newValue) }}</pre>
+                                            <pre
+                                                class="mb-0 text-wrap text-break {{ array_key_exists($key, $oldData) && array_key_exists($key, $newData) && $oldValue !== $newValue ? 'text-success' : '' }}">{{ $formatValue($newValue) }}</pre>
                                         </td>
                                     </tr>
                                 @endforeach
@@ -167,6 +221,13 @@
                             @endforeach
                         </div>
 
+                @elseif ($reference && in_array($activityLog->description, ['Print Preview', 'Document Downloaded'], true))
+                        <div class="alert alert-info mb-0">
+                            {{ $activityLog->description === 'Print Preview'
+                    ? 'Pengguna membuka halaman cetak Job Order. Aktivitas ini bukan konfirmasi pencetakan fisik.'
+                    : 'Permintaan unduh dokumen telah diproses. Aktivitas ini bukan konfirmasi transfer file selesai.' }}
+                            Tidak ada perubahan data Job Order.
+                        </div>
                 @else
                     <div class="text-center text-muted py-4">
                         Tidak ada detail perubahan data.

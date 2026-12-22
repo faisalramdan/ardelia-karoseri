@@ -10,26 +10,15 @@ class PermissionSeeder extends Seeder
 {
     public function run(): void
     {
-        app()[PermissionRegistrar::class]->forgetCachedPermissions();
+        // Reset permission cache
+        app()[PermissionRegistrar::class]
+            ->forgetCachedPermissions();
 
-        $modules = [
-            'dashboard',
-            'items',
-            'criterias',
-            'customers',
-            'suppliers',
-            'units',
-            'users',
-            'roles',
-            'permissions',
-            'login-logs',
-            'activity-logs',
-            'website-settings',
-            'pics',
-            'projects',
-        ];
+        // ==========================================
+        // DEFAULT ACTIONS
+        // ==========================================
 
-        $actions = [
+        $defaultActions = [
             'view',
             'detail',
             'create',
@@ -38,66 +27,117 @@ class PermissionSeeder extends Seeder
             'approval',
         ];
 
-        foreach ($modules as $module) {
+        // ==========================================
+        // MODULES & PERMISSIONS
+        // ==========================================
+
+        $modules = [
+
+            // DASHBOARD
+            'dashboard' => [
+                'view',
+            ],
+
+            // MASTER DATA
+            'items' => $defaultActions,
+
+            'criterias' => $defaultActions,
+
+            'units' => $defaultActions,
+
+            'customers' => [
+                'view',
+                'detail',
+                'create',
+                'edit',
+                'delete',
+            ],
+
+            'suppliers' => [
+                'view',
+                'detail',
+                'create',
+                'edit',
+                'delete',
+            ],
+
+            'pics' => [
+                'view',
+                'detail',
+                'create',
+                'edit',
+                'delete',
+            ],
+
+            'projects' => [
+                'view',
+                'detail',
+                'create',
+                'edit',
+                'delete',
+            ],
+
+            // JOB ORDER
+            'job-orders' => [
+                'view',
+                'detail',
+                'create',
+                'edit',
+                'complete',
+                'cancel',
+                'print',
+                'view-price',
+                'edit-price',
+            ],
+
+            // USER & ROLE MANAGEMENT
+            'users' => $defaultActions,
+
+            'roles' => $defaultActions,
+
+            'permissions' => $defaultActions,
+
+            // SYSTEM LOGS
+            'login-logs' => [
+                'view',
+                'detail',
+            ],
+
+            'activity-logs' => [
+                'view',
+                'detail',
+            ],
+
+            // WEBSITE SETTINGS
+            'website-settings' => [
+                'view',
+                'edit',
+            ],
+
+        ];
+
+        // ==========================================
+        // CREATE PERMISSIONS
+        // ==========================================
+
+        foreach ($modules as $module => $actions) {
+
             foreach ($actions as $action) {
-
-                // Dashboard hanya membutuhkan view
-                if ($module === 'dashboard' && $action !== 'view') {
-                    continue;
-                }
-
-                // Login Logs dan Activity Logs hanya view dan detail
-                if (
-                    in_array($module, ['login-logs', 'activity-logs'])
-                    && !in_array($action, ['view', 'detail'])
-                ) {
-                    continue;
-                }
-
-                // Website Setting hanya membutuhkan view dan edit
-                if (
-                    $module === 'website-settings'
-                    && !in_array($action, ['view', 'edit'])
-                ) {
-                    continue;
-                }
-                // Customer tidak membutuhkan approval
-                if (
-                    $module === 'customers'
-                    && $action === 'approval'
-                ) {
-                    continue;
-                }
-
-                // Supplier tidak membutuhkan approval
-                if (
-                    $module === 'suppliers'
-                    && $action === 'approval'
-                ) {
-                    continue;
-                }
-                // PIC tidak membutuhkan approval
-                if (
-                    $module === 'pics'
-                    && $action === 'approval'
-                ) {
-                    continue;
-                }
-                // Project tidak membutuhkan approval
-                if (
-                    $module === 'projects'
-                    && $action === 'approval'
-                ) {
-                    continue;
-                }
 
                 Permission::firstOrCreate([
                     'name' => $module . '.' . $action,
                     'guard_name' => 'web',
                 ]);
+
             }
+
         }
 
-        app()[PermissionRegistrar::class]->forgetCachedPermissions();
+        // ==========================================
+        // RESET PERMISSION CACHE
+        // ==========================================
+
+        app()[PermissionRegistrar::class]
+            ->forgetCachedPermissions();
     }
 }

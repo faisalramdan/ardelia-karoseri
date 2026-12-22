@@ -3,6 +3,11 @@
 @section('title', 'Role Management')
 
 @section('content')
+    @php
+        $actor = auth()->user();
+        $actorIsSuper = $actor->hasRole('Super Admin', 'web');
+        $actorPermissions = $actor->getAllPermissions()->where('guard_name', 'web')->pluck('name')->all();
+    @endphp
     {{-- Page Title --}}
     <div class="row">
         <div class="col-12">
@@ -34,6 +39,10 @@
             {{ session('error') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
+    @endif
+
+    @if ($errors->any())
+        <div class="alert alert-danger">{{ $errors->first() }}</div>
     @endif
 
     {{-- Role Table --}}
@@ -75,6 +84,10 @@
 
                     <tbody>
                         @forelse ($roles as $index => $role)
+                            @php
+                            $protectedRole = $role->name === 'Super Admin';
+                            $canManageRole = $role->guard_name === 'web' && ($actorIsSuper || (!$protectedRole && empty(array_diff($role->permissions->where('guard_name', 'web')->pluck('name')->all(), $actorPermissions))));
+                            @endphp
                             <tr>
                                 <td>
                                     {{ $roles->firstItem() + $index }}
@@ -87,7 +100,7 @@
 
                                     @if ($role->name === 'Super Admin')
                                         <span class="badge bg-success-subtle text-success mt-1">
-                                            Full Access
+                                            Protected Role
                                         </span>
                                     @endif
                                 </td>
@@ -135,23 +148,23 @@
                                 <td>
                                     <div class="d-flex gap-2 justify-content-center">
 
-                                        @can('roles.detail')
+                                        @if ($actor->can('roles.detail') && (!$protectedRole || $actorIsSuper))
                                             <a href="{{ route('roles.show', $role->id) }}" class="btn btn-soft-info btn-sm"
                                                 title="Detail">
                                                 <iconify-icon icon="solar:eye-broken" class="align-middle fs-18">
                                                 </iconify-icon>
                                             </a>
-                                        @endcan
+                                        @endif
 
-                                        @can('roles.edit')
+                                        @if ($actor->can('roles.edit') && $canManageRole)
                                             <a href="{{ route('roles.edit', $role->id) }}" class="btn btn-soft-primary btn-sm"
                                                 title="Edit">
                                                 <iconify-icon icon="solar:pen-2-broken" class="align-middle fs-18">
                                                 </iconify-icon>
                                             </a>
-                                        @endcan
+                                        @endif
 
-                                        @can('roles.delete')
+                                        @if ($actor->can('roles.delete') && $canManageRole && !$protectedRole && !$role->users_count)
                                             <form action="{{ route('roles.destroy', $role->id) }}" method="POST"
                                                 class="delete-role-form" data-name="{{ $role->name }}">
                                                 @csrf
@@ -163,7 +176,7 @@
                                                     </iconify-icon>
                                                 </button>
                                             </form>
-                                        @endcan
+                                        @endif
 
                                     </div>
                                 </td>
@@ -199,6 +212,11 @@
 
                     const form = this.closest('.delete-role-form');
                     const roleName = form.dataset.name;
+
+                    if (typeof Swal === 'undefined') {
+                        if (window.confirm('Hapus Role "' + roleName + '"?')) form.submit();
+                        return;
+                    }
 
                     Swal.fire({
                         title: 'Apakah Anda yakin?',

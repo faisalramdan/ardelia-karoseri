@@ -28,7 +28,7 @@ Route::get('/', function () {
 // Dashboard
 Route::get('/dashboard', function () {
     return view('dashboard');
-})->middleware(['auth', 'verified', 'permission:dashboard.view'])
+})->middleware(['auth', 'permission:dashboard.view'])
     ->name('dashboard');
 
 

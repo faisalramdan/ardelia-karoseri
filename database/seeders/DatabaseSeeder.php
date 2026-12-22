@@ -13,7 +13,6 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             MenuSeeder::class,
             UnitSeeder::class,
-            JobOrderPermissionSeeder::class,
         ]);
     }
 }

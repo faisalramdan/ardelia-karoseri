@@ -54,20 +54,23 @@
                             {{-- SKU --}}
                             <div class="col-md-6 mb-3">
                                 <label for="sku" class="form-label">
-                                    SKU <span class="text-danger">*</span>
+                                    SKU
+                                    <iconify-icon icon="solar:lock-keyhole-bold"
+                                        class="text-muted ms-1">
+                                    </iconify-icon>
                                 </label>
+
                                 <input
                                     type="text"
                                     id="sku"
-                                    name="sku"
-                                    value="{{ old('sku', $item->sku) }}"
-                                    class="form-control @error('sku') is-invalid @enderror"
-                                    placeholder="Masukkan SKU barang"
-                                    required
+                                    value="{{ $item->sku }}"
+                                    class="form-control bg-light"
+                                    readonly
                                 >
-                                @error('sku')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+
+                                <small class="text-muted">
+                                    Kode barang dibuat secara otomatis dan tidak dapat diubah.
+                                </small>
                             </div>
 
                             {{-- Nama Barang --}}
@@ -181,10 +184,25 @@
                         Pastikan perubahan data barang sudah benar sebelum
                         menekan tombol Perbarui Barang.
                     </p>
+                    <div class="alert alert-warning d-flex align-items-start gap-2 mb-3">
+                        <iconify-icon
+                            icon="solar:lock-keyhole-bold"
+                            class="fs-4 flex-shrink-0">
+                        </iconify-icon>
+
+                        <div>
+                            <strong>SKU Terkunci</strong>
+                            <div class="small mt-1">
+                                Perubahan nama barang tidak akan mengubah kode SKU
+                                yang sudah terdaftar.
+                            </div>
+                        </div>
+                    </div>
 
                     <ul class="text-muted ps-3 mb-0">
                         <li class="mb-2">
-                            <strong>SKU:</strong> kode unik untuk mengidentifikasi barang.
+                            <strong>SKU:</strong> kode unik barang yang dibuat secara
+                            otomatis dan tidak dapat diubah setelah barang disimpan.
                         </li>
                         <li class="mb-2">
                             <strong>Kriteria:</strong> kelompok atau kategori barang.

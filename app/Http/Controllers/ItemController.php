@@ -9,6 +9,9 @@ use Illuminate\Http\Request;
 use App\Exports\ItemsExport;
 use Maatwebsite\Excel\Facades\Excel;
 use Barryvdh\DomPDF\Facade\Pdf;
+use App\Services\ItemSkuService;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 class ItemController extends Controller
 {
@@ -55,19 +58,72 @@ class ItemController extends Controller
         return view('items.create', compact('criterias', 'units'));
     }
 
-    public function store(Request $request)
-    {
-        $request->validate([
-            'sku' => 'required|string|max:255|unique:items,sku',
+    public function store(
+        Request $request,
+        ItemSkuService $skuService
+    ) {
+        $validated = $request->validate([
             'name' => 'required|string|max:255',
             'criteria_id' => 'nullable|exists:criterias,id',
             'unit_id' => 'required|exists:units,id',
             'stock' => 'nullable|integer|min:0',
         ]);
 
-        Item::create($request->all());
+        // Generate SKU langsung dari backend.
+        $sku = $skuService->generate($validated['name']);
 
-        return redirect()->route('items.index')->with('success', 'Barang berhasil ditambahkan!');
+        // Pastikan SKU berhasil dibuat.
+        if ($sku === '') {
+            throw ValidationException::withMessages([
+                'sku' => 'Kode barang tidak dapat dibuat berdasarkan nama barang.',
+            ]);
+        }
+
+        // Validasi panjang SKU.
+        if (strlen($sku) > 255) {
+            throw ValidationException::withMessages([
+                'sku' => 'Kode barang tidak boleh melebihi 255 karakter.',
+            ]);
+        }
+
+        // Periksa apakah SKU sudah digunakan.
+        $existingItem = Item::query()
+            ->where('sku', $sku)
+            ->first(['id', 'name', 'sku']);
+
+        if ($existingItem) {
+            throw ValidationException::withMessages([
+                'sku' => 'Kode barang ' . $sku
+                    . ' sudah digunakan oleh '
+                    . $existingItem->name . '.',
+            ]);
+        }
+
+        // Gunakan SKU hasil generate backend.
+        $validated['sku'] = $sku;
+
+        // Default stok awal.
+        $validated['stock'] = $validated['stock'] ?? 0;
+
+        // Simpan data barang.
+        try {
+            Item::create($validated);
+        } catch (UniqueConstraintViolationException $e) {
+            // Antisipasi dua pengguna menyimpan SKU
+            // yang sama secara bersamaan.
+            if (Item::where('sku', $sku)->exists()) {
+                throw ValidationException::withMessages([
+                    'sku' => 'Kode barang ' . $sku
+                        . ' sudah digunakan oleh barang lain.',
+                ]);
+            }
+
+            throw $e;
+        }
+
+        return redirect()
+            ->route('items.index')
+            ->with('success', 'Barang berhasil ditambahkan!');
     }
 
     public function edit(Item $item)
@@ -80,17 +136,20 @@ class ItemController extends Controller
 
     public function update(Request $request, Item $item)
     {
-        $request->validate([
-            'sku' => 'required|string|max:255|unique:items,sku,' . $item->id,
+        $validated = $request->validate([
             'name' => 'required|string|max:255',
             'criteria_id' => 'nullable|exists:criterias,id',
             'unit_id' => 'required|exists:units,id',
             'stock' => 'nullable|integer|min:0',
         ]);
 
-        $item->update($request->all());
+        // SKU existing tidak diperbarui.
+        // Hanya menyimpan field yang telah divalidasi.
+        $item->update($validated);
 
-        return redirect()->route('items.index')->with('success', 'Data barang berhasil diperbarui!');
+        return redirect()
+            ->route('items.index')
+            ->with('success', 'Data barang berhasil diperbarui!');
     }
 
     public function destroy(Item $item)
@@ -148,5 +207,64 @@ class ItemController extends Controller
             ->setPaper('a4', 'portrait');
 
         return $pdf->download('master-barang.pdf');
+    }
+
+    public function generateSku(
+        Request $request,
+        ItemSkuService $skuService
+    ) {
+        abort_unless(
+            auth()->user()->can('items.create'),
+            403
+        );
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+        ]);
+
+        // Generate kode barang berdasarkan nama.
+        $sku = $skuService->generate($validated['name']);
+
+        // Validasi hasil generate.
+        if (empty($sku)) {
+            return response()->json([
+                'sku' => '',
+                'available' => false,
+                'message' => 'Kode barang tidak dapat dibuat.',
+            ]);
+        }
+        // Validasi panjang kode barang.
+        if (strlen($sku) > 255) {
+            return response()->json([
+                'sku' => $sku,
+                'available' => false,
+                'message' => 'Kode barang melebihi 255 karakter.',
+            ]);
+        }
+
+        // Cek apakah kode barang sudah digunakan.
+        $existingItem = Item::query()
+            ->where('sku', $sku)
+            ->first(['id', 'name', 'sku']);
+
+        if ($existingItem) {
+            return response()->json([
+                'sku' => $sku,
+                'available' => false,
+                'message' => 'Kode barang sudah digunakan oleh '
+                    . $existingItem->name . '.',
+                'existing_item' => [
+                    'id' => $existingItem->id,
+                    'name' => $existingItem->name,
+                    'sku' => $existingItem->sku,
+                ],
+            ]);
+        }
+
+        return response()->json([
+            'sku' => $sku,
+            'available' => true,
+            'message' => 'Kode barang tersedia.',
+        ]);
     }
 }

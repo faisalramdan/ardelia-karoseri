@@ -42,19 +42,23 @@
                 </div>
 
                 <div class="card-body">
-                    <form action="{{ route('items.store') }}" method="POST">
+                    <form action="{{ route('items.store') }}" method="POST" id="item-create-form">
                         @csrf
 
                         <div class="row">
                             {{-- SKU --}}
-                            <div class="col-md-6 mb-3">
+                            <div class="mb-3">
                                 <label for="sku" class="form-label">
-                                    SKU <span class="text-danger">*</span>
+                                    Kode Barang <span class="text-danger">*</span>
                                 </label>
 
-                                <input type="text" id="sku" name="sku" value="{{ old('sku') }}"
-                                    class="form-control @error('sku') is-invalid @enderror" placeholder="Contoh: BRG-001"
-                                    required>
+                                <input type="text" class="form-control bg-light @error('sku') is-invalid @enderror" id="sku"
+                                    name="sku" value="{{ old('sku') }}" placeholder="Otomatis berdasarkan nama barang"
+                                    readonly required>
+
+                                <div id="sku-feedback" class="form-text text-muted">
+                                    Kode barang dibuat otomatis berdasarkan nama barang.
+                                </div>
 
                                 @error('sku')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -132,7 +136,7 @@
                                 Batal
                             </a>
 
-                            <button type="submit" class="btn btn-primary">
+                            <button type="submit" class="btn btn-primary" id="btn-save" disabled>
                                 <iconify-icon icon="solar:diskette-bold" class="align-middle me-1"></iconify-icon>
                                 Simpan Barang
                             </button>
@@ -178,3 +182,242 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            const form = document.getElementById('item-create-form');
+            const nameInput = document.getElementById('name');
+            const skuInput = document.getElementById('sku');
+            const skuFeedback = document.getElementById('sku-feedback');
+            const saveButton = document.getElementById('btn-save');
+
+            const generateUrl = @json(route('items.generate-sku', [], false));
+
+            let debounceTimer = null;
+            let abortController = null;
+            let requestVersion = 0;
+            let skuAvailable = false;
+
+            /**
+             * Mengatur status feedback SKU.
+             */
+            function setFeedback(message, status = 'default') {
+
+                skuInput.classList.remove(
+                    'is-valid',
+                    'is-invalid'
+                );
+
+                skuFeedback.classList.remove(
+                    'text-muted',
+                    'text-success',
+                    'text-danger',
+                    'text-primary'
+                );
+
+                skuFeedback.textContent = message;
+
+                switch (status) {
+
+                    case 'success':
+                        skuInput.classList.add('is-valid');
+                        skuFeedback.classList.add('text-success');
+                        break;
+
+                    case 'error':
+                        skuInput.classList.add('is-invalid');
+                        skuFeedback.classList.add('text-danger');
+                        break;
+
+                    case 'loading':
+                        skuFeedback.classList.add('text-primary');
+                        break;
+
+                    default:
+                        skuFeedback.classList.add('text-muted');
+                        break;
+                }
+            }
+
+            /**
+             * Mengatur status tombol simpan.
+             */
+            function setAvailable(available) {
+
+                skuAvailable = available;
+                saveButton.disabled = !available;
+            }
+
+            /**
+             * Generate dan cek kode barang.
+             */
+            async function generateSku(name, version) {
+
+                const controller = new AbortController();
+
+                abortController = controller;
+
+                try {
+
+                    const url = new URL(
+                        generateUrl,
+                        window.location.origin
+                    );
+
+                    url.searchParams.set('name', name);
+
+                    const response = await fetch(url, {
+                        method: 'GET',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        cache: 'no-store',
+                        signal: controller.signal
+                    });
+
+                    if (!response.ok) {
+
+                        const errorResponse = await response.text();
+
+                        console.error('HTTP Status:', response.status);
+                        console.error('Response URL:', response.url);
+                        console.error('Response Server:', errorResponse);
+
+                        throw new Error(`HTTP Error ${response.status}`);
+                    }
+
+                    const data = await response.json();
+
+                    // Abaikan response dari nama barang sebelumnya.
+                    if (version !== requestVersion) {
+                        return;
+                    }
+
+
+                    skuInput.value = data.sku || '';
+
+                    if (data.available === true && data.sku) {
+
+                        setFeedback(
+                            data.message || 'Kode barang tersedia.',
+                            'success'
+                        );
+
+                        setAvailable(true);
+
+                    } else {
+
+                        setFeedback(
+                            data.message || 'Kode barang tidak tersedia.',
+                            'error'
+                        );
+
+                        setAvailable(false);
+                    }
+
+                } catch (error) {
+
+                    if (
+                        error.name === 'AbortError' ||
+                        version !== requestVersion
+                    ) {
+                        return;
+                    }
+
+                    console.error('Generate SKU Error:', error);
+
+                    skuInput.value = '';
+
+                    setFeedback(
+                        'Gagal memeriksa kode barang: ' + error.message,
+                        'error'
+                    );
+
+                    setAvailable(false);
+
+                } finally {
+
+                    if (abortController === controller) {
+                        abortController = null;
+                    }
+                }
+            }
+
+            /**
+             * Proses ketika nama barang berubah.
+             */
+            function handleNameChange() {
+
+                clearTimeout(debounceTimer);
+
+                requestVersion++;
+
+                if (abortController) {
+                    abortController.abort();
+                    abortController = null;
+                }
+
+                const name = nameInput.value.trim();
+                const version = requestVersion;
+
+                skuInput.value = '';
+
+                setAvailable(false);
+
+                if (!name) {
+
+                    setFeedback(
+                        'Kode barang dibuat otomatis berdasarkan nama barang.'
+                    );
+
+                    return;
+                }
+
+                setFeedback(
+                    'Sedang membuat dan memeriksa kode barang...',
+                    'loading'
+                );
+
+                // Tunggu 400 ms setelah user berhenti mengetik.
+                debounceTimer = setTimeout(function () {
+
+                    generateSku(name, version);
+
+                }, 400);
+            }
+
+            /**
+             * Generate otomatis ketika mengetik nama barang.
+             */
+            nameInput.addEventListener(
+                'input',
+                handleNameChange
+            );
+
+            /**
+             * Proteksi tambahan saat submit form.
+             */
+            form.addEventListener('submit', function (event) {
+
+                if (!skuAvailable || !skuInput.value.trim()) {
+
+                    event.preventDefault();
+
+                    return;
+                }
+
+                saveButton.disabled = true;
+            });
+
+            /**
+             * Generate ulang jika terdapat old input
+             * setelah validasi backend gagal.
+             */
+            handleNameChange();
+
+        });
+    </script>
+@endpush

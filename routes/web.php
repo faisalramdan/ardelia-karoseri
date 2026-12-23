@@ -79,6 +79,12 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:items.view')
         ->name('items.export.pdf');
 
+    // Generate Kode Barang Otomatis
+    Route::get('/items/generate-sku', [ItemController::class, 'generateSku'])
+        ->middleware('permission:items.create')
+        ->name('items.generate-sku');
+
+    // Resource Master Barang
     Route::resource('items', ItemController::class)
         ->middlewareFor('index', 'permission:items.view')
         ->middlewareFor('create', 'permission:items.create')

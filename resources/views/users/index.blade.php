@@ -135,8 +135,14 @@
 
                                         <div class="avatar-sm me-2">
                                             @if ($user->profile_photo)
-                                                <img src="{{ asset('storage/' . $user->profile_photo) }}" alt="{{ $user->name }}"
-                                                    class="rounded-circle avatar-sm">
+                                                <button type="button" class="btn p-0 border-0 rounded-circle" data-bs-toggle="modal"
+                                                    data-bs-target="#photoModal"
+                                                    data-photo="{{ asset('storage/' . $user->profile_photo) }}"
+                                                    data-name="{{ $user->name }}" title="Lihat foto">
+                                                    <img src="{{ asset('storage/' . $user->profile_photo) }}"
+                                                        alt="{{ $user->name }}" class="rounded-circle avatar-sm"
+                                                        style="object-fit: cover; cursor: zoom-in;">
+                                                </button>
                                             @else
                                                 <span class="avatar-title bg-primary-subtle text-primary rounded-circle">
                                                     {{ strtoupper(substr($user->name, 0, 1)) }}
@@ -290,11 +296,32 @@
 
         </div>
     </div>
-
+    {{-- Modal Foto Profil --}}
+    <div class="modal fade" id="photoModal" tabindex="-1" aria-labelledby="photoModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="photoModalLabel">Foto Profil</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img src="" alt="" id="photoModalImage" class="img-fluid rounded" style="max-height: 75vh;">
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection
 
 @push('scripts')
     <script>
+        document.getElementById('photoModal').addEventListener('show.bs.modal', function (event) {
+            const trigger = event.relatedTarget;
+            const image = document.getElementById('photoModalImage');
+
+            image.src = trigger.dataset.photo;
+            image.alt = trigger.dataset.name;
+            document.getElementById('photoModalLabel').textContent = trigger.dataset.name;
+        });
         document.addEventListener("DOMContentLoaded", function () {
 
             document.addEventListener("click", function (event) {

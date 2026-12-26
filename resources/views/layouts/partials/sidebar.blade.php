@@ -4,15 +4,15 @@
     <div class="logo-box">
 
         <a href="{{ route('dashboard') }}" class="logo-dark">
-            <img src="{{ asset('assets/images/ard-white.png') }}" class="logo-sm" alt="Logo">
+            <img src="{{ asset('assets/images/ard-sm.png') }}" class="logo-sm" alt="Logo">
 
-            <img src="{{ asset('assets/images/ard-white.png') }}" class="logo-lg" alt="Logo">
+            <img src="{{ asset('assets/images/ard-dark.png') }}" class="logo-lg" alt="Logo">
         </a>
 
         <a href="{{ route('dashboard') }}" class="logo-light">
-            <img src="{{ asset('assets/images/ard-white.png') }}" class="logo-sm" alt="Logo">
+            <img src="{{ asset('assets/images/ard-sm.png') }}" class="logo-sm" alt="Logo">
 
-            <img src="{{ asset('assets/images/ard-white.png') }}" class="logo-lg" alt="Logo">
+            <img src="{{ asset('assets/images/ard-light.png') }}" class="logo-lg" alt="Logo">
         </a>
 
     </div>

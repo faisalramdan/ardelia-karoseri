@@ -47,13 +47,13 @@
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
-                            <div class="col-12 mb-3">
+                            <div class="col-md-6 mb-3">
                                 <label class="form-label d-block">Jenis Project <span class="text-danger">*</span></label>
                                 @foreach ($projectTypes as $key => $label)
                                     <div class="form-check form-check-inline">
                                         <input class="form-check-input" type="radio" name="project_type" id="type-{{ $key }}"
                                             value="{{ $key }}" {{ old('project_type', 'production') === $key ? 'checked' : '' }}
-                                            required>
+                                             required>
                                         <label class="form-check-label" for="type-{{ $key }}">{{ $label }}</label>
                                     </div>
                                 @endforeach
@@ -71,9 +71,12 @@
                                     class="form-select {{ $errors->has('customer_id') ? 'is-invalid' : '' }}">
                                     <option value="">Pilih Customer</option>
                                     @foreach ($customers as $item)
-                                        <option value="{{ $item->id }}" {{ (string) old('customer_id') === (string) $item->id ? 'selected' : '' }}>{{ $item->customer_code . ' - ' . $item->customer_name }}
-                                        </option>
-                                    @endforeach
+                                    <option value="{{ $item->id }}"
+                                        data-ppn="{{ $item->ppn_status_label }}"
+                                        {{ (string) old('customer_id') === (string) $item->id ? 'selected' : '' }}>
+                                        {{ $item->customer_code . ' - ' . $item->customer_name }}
+                                    </option>
+                                @endforeach
                                 </select>
                                 @error('customer_id')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -105,6 +108,19 @@
                                 @error('request_date')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="consumer_name" class="form-label">Nama Konsumen</label>
+                                <input id="consumer_name" name="consumer_name" type="text" maxlength="150"
+                                    class="form-control @error('consumer_name') is-invalid @enderror"
+                                    value="{{ old('consumer_name') }}" placeholder="Masukkan Nama Konsumen">
+                                @error('consumer_name')
+                                <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="ppn_display" class="form-label">Status Pajak Customer</label>
+                                <input id="ppn_display" type="text" class="form-control bg-light" placeholder="Otomatis"
+                                    readonly>
                             </div>
                         </div>
                     </div>
@@ -242,8 +258,32 @@
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
+                            @foreach (['karoseri_price' => 'Harga Karoseri', 'price_difference' => 'Selisih Harga (Komisi, Cashback)'] as $field => $label)
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ $field }}" class="form-label">{{ $label }}</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">Rp</span>
+                                        <input id="{{ $field }}" name="{{ $field }}" type="text" inputmode="decimal"
+                                            class="form-control @error($field) is-invalid @enderror" value="{{ old($field) }}"
+                                            maxlength="19" pattern="[0-9]{1,16}([.][0-9]{1,2})?">
+                                    </div>
+                                    @error($field)
+                                    <div class="text-danger small">{{ $message }}</div> @enderror
+                                </div>
+                            @endforeach
                             <div class="col-12 mb-3"><small class="text-muted">Masukkan harga tanpa pemisah ribuan. Gunakan
                                     titik untuk desimal. Rp0 diperbolehkan.</small></div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="job_description" class="form-label">
+                                    Deskripsi Pekerjaan <span class="text-danger">*</span>
+                                </label>
+                                <textarea id="job_description" name="job_description" rows="4" maxlength="10000" required
+                                    class="form-control @error('job_description') is-invalid @enderror"
+                                    placeholder="Masukkan Deskripsi Pekerjaan">{{ old('job_description') }}</textarea>
+                                @error('job_description')
+                                <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
                             <div class="col-12 mb-3"><label for="specification" class="form-label">Spesifikasi
                                     Pengerjaan</label><textarea id="specification" name="specification" class="form-control"
                                     rows="4" maxlength="10000">{{ old('specification') }}</textarea>
@@ -369,6 +409,12 @@
             }
             form.querySelectorAll('[name="project_type"]').forEach(radio => radio.addEventListener('change', () => updateType(true)));
             updateType(false);
+            const ppnDisplay = document.getElementById('ppn_display');
+            function updatePpn() {
+                ppnDisplay.value = customer.selectedOptions[0]?.dataset.ppn || '';
+            }
+            customer.addEventListener('change', updatePpn);
+            updatePpn();
             const date = document.getElementById('job_order_date');
             const arrival = document.getElementById('unit_arrival_date');
             const target = document.getElementById('target_completion_date');

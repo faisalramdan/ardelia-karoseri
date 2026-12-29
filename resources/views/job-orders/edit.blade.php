@@ -75,11 +75,11 @@
                                     class="form-select {{ $errors->has('customer_id') ? 'is-invalid' : '' }}">
                                     <option value="">Pilih Customer</option>
                                     @foreach ($customers as $item)
-                                        @if ($item->status === 'aktif' || (string) $item->id === (string) $jobOrder->customer_id)
-                                            <option value="{{ $item->id }}" {{ (string) ($transactionLocks['lock_customer'] ? $jobOrder->customer_id : old('customer_id', $jobOrder->customer_id)) === (string) $item->id ? 'selected' : '' }}>
-                                                {{ $item->customer_code . ' - ' . $item->customer_name }}{{ ($item->status === 'aktif') ? '' : ' (Nonaktif)' }}
-                                            </option>
-                                        @endif
+                                        <option value="{{ $item->id }}"
+                                            data-ppn="{{ $item->id === $jobOrder->customer_id && $jobOrder->ppn_status ? $jobOrder->ppn_status_label : $item->ppn_status_label }}"
+                                            @selected((string) old('customer_id', $jobOrder->customer_id) === (string) $item->id)>
+                                            {{ $item->customer_code . ' - ' . $item->customer_name }}
+                                        </option>
                                     @endforeach
                                 </select>
                                 @error('customer_id')
@@ -113,6 +113,18 @@
                                 @error('request_date')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="consumer_name" class="form-label">Nama Konsumen</label>
+                                <input id="consumer_name" name="consumer_name" type="text" maxlength="150"
+                                    class="form-control @error('consumer_name') is-invalid @enderror"
+                                    value="{{ old('consumer_name', $jobOrder->consumer_name) }}">
+                                @error('consumer_name')
+                                <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="ppn_display" class="form-label">Status Pajak Customer</label>
+                                <input id="ppn_display" type="text" class="form-control bg-light" readonly>
                             </div>
                         </div>
                     </div>
@@ -266,6 +278,31 @@
                                 <div class="col-12 mb-3"><small class="text-muted">Masukkan harga tanpa pemisah ribuan. Gunakan
                                         titik untuk desimal. Rp0 diperbolehkan.</small></div>
                             @endif
+                            @if ($canViewPrice)
+                                @foreach (['karoseri_price' => 'Harga Karoseri', 'price_difference' => 'Selisih Harga (Komisi, Cashback)'] as $field => $label)
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ $field }}" class="form-label">{{ $label }}</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">Rp</span>
+                                            <input id="{{ $field }}" name="{{ $field }}" type="text" inputmode="decimal"
+                                                class="form-control @error($field) is-invalid @enderror"
+                                                value="{{ old($field, $jobOrder->$field) }}" maxlength="19"
+                                                pattern="[0-9]{1,16}([.][0-9]{1,2})?" @disabled(!$canEditPrice)>
+                                        </div>
+                                        @error($field)
+                                        <div class="text-danger small">{{ $message }}</div> @enderror
+                                    </div>
+                                @endforeach
+                            @endif
+                            <div class="col-md-6 mb-3">
+                                <label for="job_description" class="form-label">
+                                    Deskripsi Pekerjaan <span class="text-danger">*</span>
+                                </label>
+                                <textarea id="job_description" name="job_description" rows="4" maxlength="10000" required
+                                    class="form-control @error('job_description') is-invalid @enderror">{{ old('job_description', $jobOrder->job_description) }}</textarea>
+                                @error('job_description')
+                                <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
                             <div class="col-12 mb-3"><label for="specification" class="form-label">Spesifikasi
                                     Pengerjaan</label><textarea id="specification" name="specification" class="form-control"
                                     rows="4"
@@ -451,6 +488,13 @@
             date.addEventListener('change', updateDates);
             arrival.addEventListener('change', updateDates);
             updateDates();
+            const customerSelect = document.getElementById('customer_id');
+            const ppnDisplay = document.getElementById('ppn_display');
+            function updatePpn() {
+                ppnDisplay.value = customerSelect.selectedOptions[0]?.dataset.ppn || '';
+            }
+            customerSelect.addEventListener('change', updatePpn);
+            updatePpn();
             const list = document.getElementById('document-list');
             const add = document.getElementById('add-document');
             const empty = document.getElementById('document-empty');

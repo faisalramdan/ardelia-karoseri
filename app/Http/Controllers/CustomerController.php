@@ -788,6 +788,12 @@ class CustomerController extends Controller
                 'prohibited',
             ],
 
+            'ppn_status' => [
+                'required',
+                'string',
+                Rule::in(array_keys(Customer::PPN_STATUSES)),
+            ],
+
         ];
 
         // ==========================================
@@ -898,6 +904,12 @@ class CustomerController extends Controller
 
             'updated_by.prohibited' =>
                 'User pengubah ditentukan oleh sistem.',
+            // $messages
+            'ppn_status.required' => 'Status Pajak wajib dipilih.',
+            'ppn_status.in' => 'Status Pajak tidak valid.',
+
+            // $attributes
+            'ppn_status' => 'status pajak',
 
         ];
 
@@ -981,6 +993,7 @@ class CustomerController extends Controller
 
             'customer_name' =>
                 $validated['customer_name'],
+            'ppn_status' => $validated['ppn_status'],
 
             'email' =>
                 $validated['email'] ?? null,

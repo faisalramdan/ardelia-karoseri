@@ -77,6 +77,12 @@ class JobOrder extends Model
         // User Tracking
         'created_by',
         'updated_by',
+
+        'consumer_name',
+        'ppn_status',
+        'karoseri_price',
+        'price_difference',
+        'job_description',
     ];
 
     protected $attributes = [
@@ -99,6 +105,10 @@ class JobOrder extends Model
             'completion_date' => 'date',
             'completed_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            // tambahkan ke casts()
+            'karoseri_price' => 'decimal:2',
+            'price_difference' => 'decimal:2',
+
         ];
     }
 
@@ -237,5 +247,11 @@ class JobOrder extends Model
     public function isInternalService(): bool
     {
         return $this->project_type === 'internal_service';
+    }
+
+    // accessor
+    public function getPpnStatusLabelAttribute(): string
+    {
+        return Customer::PPN_STATUSES[$this->ppn_status] ?? 'Belum Ditentukan';
     }
 }

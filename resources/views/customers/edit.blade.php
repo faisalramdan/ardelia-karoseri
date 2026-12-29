@@ -301,119 +301,80 @@
                             </div>
 
                             {{-- CUSTOMER NAME --}}
-
-                            <div class="col-12">
-
-                                <label for="customer_name"
-                                    class="form-label">
-
-                                    Nama Customer
-                                    <span class="text-danger">*</span>
-
+                            <div class="col-md-6">
+                                <label for="customer_name" class="form-label">
+                                    Nama Customer <span class="text-danger">*</span>
                                 </label>
-
-                                <input type="text"
-                                    name="customer_name"
-                                    id="customer_name"
+                                <input type="text" name="customer_name" id="customer_name"
                                     class="form-control @error('customer_name') is-invalid @enderror"
-                                    value="{{ $safeValue(old('customer_name', $customer->customer_name)) }}"
-                                    placeholder="Masukkan nama Customer"
-                                    maxlength="255"
-                                    required>
-
+                                    value="{{ old('customer_name', $customer->customer_name) }}"
+                                    placeholder="Masukkan Nama Customer"
+                                    maxlength="255" required>
                                 @error('customer_name')
-
-                                    <div class="invalid-feedback">
-                                        {{ $message }}
-                                    </div>
-
+                                    <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-
                             </div>
 
                             {{-- EMAIL --}}
-
                             <div class="col-md-6">
-
-                                <label for="email"
-                                    class="form-label">
-
-                                    Email
-
-                                </label>
-
-                                <input type="email"
-                                    name="email"
-                                    id="email"
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" name="email" id="email"
                                     class="form-control @error('email') is-invalid @enderror"
-                                    value="{{ $safeValue(old('email', $customer->email)) }}"
-                                    placeholder="Contoh: admin@perusahaan.com"
+                                    value="{{ old('email', $customer->email) }}"
+                                    placeholder="Masukkan Email"
                                     maxlength="255">
-
                                 @error('email')
-
-                                    <div class="invalid-feedback">
-                                        {{ $message }}
-                                    </div>
-
+                                    <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-
                             </div>
 
-                            {{-- PHONE --}}
-
+                            {{-- PHONE + STATUS PAJAK --}}
                             <div class="col-md-6">
-
-                                <label for="phone"
-                                    class="form-label">
-
-                                    No. Telp / WA
-
-                                </label>
-
-                                <input type="tel"
-                                    name="phone"
-                                    id="phone"
+                                <label for="phone" class="form-label">No Telepon/Whatsapp</label>
+                                <input type="tel" name="phone" id="phone"
                                     class="form-control @error('phone') is-invalid @enderror"
-                                    value="{{ $safeValue(old('phone', $customer->phone)) }}"
-                                    placeholder="Contoh: 081234567890"
+                                    value="{{ old('phone', $customer->phone) }}"
+                                    placeholder="Masukkan No Telepon/Whatsapp"
                                     maxlength="30">
-
                                 @error('phone')
-
-                                    <div class="invalid-feedback">
-                                        {{ $message }}
-                                    </div>
-
+                                    <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
 
+                                <div class="mt-3">
+                                    <span class="form-label d-block">
+                                        Status Pajak <span class="text-danger">*</span>
+                                    </span>
+
+                                    @foreach (\App\Models\Customer::PPN_STATUSES as $value => $label)
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio"
+                                                name="ppn_status" id="ppn_{{ $value }}"
+                                                value="{{ $value }}" required
+                                                @checked(old('ppn_status', $customer->ppn_status) === $value)>
+                                            <label class="form-check-label" for="ppn_{{ $value }}">
+                                                {{ $label }}
+                                            </label>
+                                        </div>
+                                    @endforeach
+
+                                    @error('ppn_status')
+                                        <div class="text-danger small">{{ $message }}</div>
+                                    @enderror
+                                </div>
                             </div>
 
                             {{-- ADDRESS --}}
-
-                            <div class="col-12">
-
-                                <label for="address"
-                                    class="form-label">
-
-                                    Alamat
-
+                            <div class="col-md-6">
+                                <label for="address" class="form-label">
+                                    Alamat <span class="text-danger">*</span>
                                 </label>
-
-                                <textarea name="address"
-                                    id="address"
+                                <textarea name="address" id="address" rows="4"
                                     class="form-control @error('address') is-invalid @enderror"
-                                    rows="3"
-                                    placeholder="Masukkan alamat lengkap Customer">{{ $safeValue(old('address', $customer->address)) }}</textarea>
-
+                                    placeholder="Masukkan Alamat" required>{{ old('address', $customer->address) }}</textarea>
+                                <small class="text-muted fst-italic">Alamat untuk Penagihan Invoice</small>
                                 @error('address')
-
-                                    <div class="invalid-feedback">
-                                        {{ $message }}
-                                    </div>
-
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
                                 @enderror
-
                             </div>
 
                             {{-- NOTES --}}

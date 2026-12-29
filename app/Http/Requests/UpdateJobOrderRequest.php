@@ -187,6 +187,11 @@ class UpdateJobOrderRequest extends FormRequest
                 'max:2000',
             ],
 
+            'consumer_name' => ['nullable', 'string', 'max:150'],
+            'job_description' => ['required', 'string', 'max:10000'],
+            'karoseri_price' => ['nullable', 'regex:/^\d{1,16}(\.\d{1,2})?$/'],
+            'price_difference' => ['nullable', 'regex:/^\d{1,16}(\.\d{1,2})?$/'],
+
         ];
     }
 

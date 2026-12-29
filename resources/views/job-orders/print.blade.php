@@ -576,6 +576,15 @@
                         {{ $jobOrder->customer?->phone ?? '-' }}
                     </td>
                 </tr>
+                <tr>
+                    <td class="label">Nama Konsumen</td>
+                    <td class="separator">:</td>
+                    <td class="value">{{ $jobOrder->consumer_name ?: '-' }}</td>
+
+                    <td class="label">Status Pajak</td>
+                    <td class="separator">:</td>
+                    <td class="value">{{ $jobOrder->ppn_status_label }}</td>
+                </tr>
 
                 <tr>
                     <td class="label">Alamat Customer</td>
@@ -741,7 +750,10 @@
         {{-- ==========================================
         SPESIFIKASI PENGERJAAN
         ========================================== --}}
-
+        <section class="section">
+            <h3 class="section-title">Deskripsi Pekerjaan</h3>
+            <div class="specification">{{ $jobOrder->job_description ?: '-' }}</div>
+        </section>
         <section class="section">
 
             <h3 class="section-title">

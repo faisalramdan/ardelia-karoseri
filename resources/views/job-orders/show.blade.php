@@ -88,7 +88,7 @@
         <div class="card-body">
 
             <div class="d-flex flex-wrap justify-content-between
-                            align-items-center gap-3">
+                                            align-items-center gap-3">
 
                 <div>
                     <div class="d-flex align-items-center gap-2 mb-1">
@@ -98,7 +98,7 @@
                         </h4>
 
                         <span class="badge bg-{{ $statusColor }}-subtle
-                                        text-{{ $statusColor }}">
+                                                        text-{{ $statusColor }}">
                             {{ $statusLabel }}
                         </span>
 
@@ -265,6 +265,10 @@
                                 {{ $formatDate($jobOrder->request_date) }}
                             </div>
                         </div>
+                        <div class="col-md-6">
+                            <label class="text-muted mb-1">Nama Konsumen</label>
+                            <div class="fw-semibold">{{ $jobOrder->consumer_name ?: '-' }}</div>
+                        </div>
 
                     </div>
 
@@ -335,6 +339,10 @@
                             <div>
                                 {{ $jobOrder->customer?->address ?? '-' }}
                             </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted mb-1">Status Pajak</label>
+                            <div class="fw-semibold">{{ $jobOrder->ppn_status_label }}</div>
                         </div>
 
 
@@ -592,11 +600,28 @@
                                 @endif
 
                             </div>
+                            <div class="col-md-4">
+                                <label class="text-muted mb-1">Harga Karoseri</label>
+                                <div class="fw-semibold">
+                                    {{ is_null($jobOrder->karoseri_price) ? '-' : 'Rp ' . number_format($jobOrder->karoseri_price, 0, ',', '.') }}
+                                </div>
+                            </div>
 
+                            <div class="col-md-4">
+                                <label class="text-muted mb-1">Selisih Harga (Komisi, Cashback)</label>
+                                <div class="fw-semibold">
+                                    {{ is_null($jobOrder->price_difference) ? '-' : 'Rp ' . number_format($jobOrder->price_difference, 0, ',', '.') }}
+                                </div>
+                            </div>
                         @endif
 
                         <div class="col-12">
-
+                            <div class="col-12">
+                                <label class="text-muted mb-2">Deskripsi Pekerjaan</label>
+                                <div class="border rounded bg-light-subtle p-3"
+                                    style="white-space: pre-wrap; overflow-wrap: anywhere;">
+                                    {{ $jobOrder->job_description ?: '-' }}</div>
+                            </div>
                             <label class="text-muted mb-2">
                                 Spesifikasi Project
                             </label>
@@ -625,7 +650,7 @@
             <div class="card">
 
                 <div class="card-header d-flex justify-content-between
-                                align-items-center">
+                                                align-items-center">
 
                     <h4 class="card-title mb-0">
                         Dokumen Job Order
@@ -640,7 +665,7 @@
                 <div class="table-responsive">
 
                     <table class="table table-hover table-nowrap
-                                    align-middle mb-0">
+                                                    align-middle mb-0">
 
                         <thead class="bg-light-subtle">
                             <tr>
@@ -670,8 +695,8 @@
 
                                                                     <span
                                                                         class="avatar-title
-                                                                                                                                        bg-primary-subtle
-                                                                                                                                        text-primary rounded">
+                                                                                                                                                                                                                                                        bg-primary-subtle
+                                                                                                                                                                                                                                                        text-primary rounded">
 
                                                                         <i class="bx bx-file fs-22"></i>
 
@@ -702,8 +727,9 @@
                                                         </td>
 
                                                         <td>
-                                                            <span class="badge bg-secondary-subtle
-                                                                                                                                text-secondary">
+                                                            <span
+                                                                class="badge bg-secondary-subtle
+                                                                                                                                                                                                                                                text-secondary">
                                                                 {{ ucwords(str_replace(
                                     '_',
                                     ' ',
@@ -757,7 +783,7 @@
                                     <td colspan="7" class="text-center py-4">
 
                                         <i class="bx bx-folder-open
-                                                                    fs-32 text-muted"></i>
+                                                                                                    fs-32 text-muted"></i>
 
                                         <div class="text-muted mt-2">
                                             Tidak ada dokumen yang tersedia.

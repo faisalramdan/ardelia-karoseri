@@ -1,4 +1,3 @@
-
 @extends('layouts.larkon')
 
 @section('title', 'Tambah Customer')
@@ -53,14 +52,11 @@
 
     @if ($errors->any())
 
-        <div class="alert alert-danger alert-dismissible fade show"
-            role="alert">
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
 
             <div class="d-flex align-items-start gap-2">
 
-                <iconify-icon
-                    icon="solar:danger-triangle-bold-duotone"
-                    class="fs-24 flex-shrink-0">
+                <iconify-icon icon="solar:danger-triangle-bold-duotone" class="fs-24 flex-shrink-0">
                 </iconify-icon>
 
                 <div>
@@ -83,10 +79,7 @@
 
             </div>
 
-            <button type="button"
-                class="btn-close"
-                data-bs-dismiss="alert"
-                aria-label="Close">
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close">
             </button>
 
         </div>
@@ -97,9 +90,7 @@
     {{-- FORM CREATE CUSTOMER --}}
     {{-- ========================================== --}}
 
-    <form action="{{ route('customers.store') }}"
-        method="POST"
-        id="customer-form">
+    <form action="{{ route('customers.store') }}" method="POST" id="customer-form">
 
         @csrf
 
@@ -137,18 +128,15 @@
 
                             <div class="col-md-6">
 
-                                <label for="customer_type"
-                                    class="form-label">
+                                <label for="customer_type" class="form-label">
 
                                     Jenis Customer
                                     <span class="text-danger">*</span>
 
                                 </label>
 
-                                <select name="customer_type"
-                                    id="customer_type"
-                                    class="form-select @error('customer_type') is-invalid @enderror"
-                                    required>
+                                <select name="customer_type" id="customer_type"
+                                    class="form-select @error('customer_type') is-invalid @enderror" required>
 
                                     <option value="">
                                         Pilih Jenis Customer
@@ -156,8 +144,7 @@
 
                                     @foreach ($customerTypes as $value => $label)
 
-                                        <option value="{{ $value }}"
-                                            @selected(old('customer_type') === $value)>
+                                        <option value="{{ $value }}" @selected(old('customer_type') === $value)>
 
                                             {{ $label }}
 
@@ -181,8 +168,7 @@
 
                             <div class="col-md-6">
 
-                                <label for="customer_code"
-                                    class="form-label">
+                                <label for="customer_code" class="form-label">
 
                                     Kode Customer
 
@@ -190,17 +176,13 @@
 
                                 <div class="input-group">
 
-                                    <input type="text"
-                                        id="customer_code"
+                                    <input type="text" id="customer_code"
                                         class="form-control bg-light-subtle @error('customer_code') is-invalid @enderror"
-                                        value="{{ $customerCode }}"
-                                        readonly>
+                                        value="{{ $customerCode }}" readonly>
 
                                     <span class="input-group-text bg-light-subtle">
 
-                                        <iconify-icon
-                                            icon="solar:lock-keyhole-linear"
-                                            class="fs-18 text-muted">
+                                        <iconify-icon icon="solar:lock-keyhole-linear" class="fs-18 text-muted">
                                         </iconify-icon>
 
                                     </span>
@@ -222,135 +204,86 @@
                             </div>
 
                             {{-- CUSTOMER NAME --}}
-
-                            <div class="col-12">
-
-                                <label for="customer_name"
-                                    class="form-label">
-
-                                    Nama Customer
-                                    <span class="text-danger">*</span>
-
+                            <div class="col-md-6">
+                                <label for="customer_name" class="form-label">
+                                    Nama Customer <span class="text-danger">*</span>
                                 </label>
-
-                                <input type="text"
-                                    name="customer_name"
-                                    id="customer_name"
+                                <input type="text" name="customer_name" id="customer_name"
                                     class="form-control @error('customer_name') is-invalid @enderror"
-                                    value="{{ old('customer_name') }}"
-                                    placeholder="Masukkan nama Customer"
-                                    maxlength="255"
+                                    value="{{ old('customer_name') }}" placeholder="Masukkan Nama Customer" maxlength="255"
                                     required>
-
                                 @error('customer_name')
-
-                                    <div class="invalid-feedback">
-                                        {{ $message }}
-                                    </div>
-
+                                    <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-
                             </div>
 
                             {{-- EMAIL --}}
-
                             <div class="col-md-6">
-
-                                <label for="email"
-                                    class="form-label">
-
-                                    Email
-
-                                </label>
-
-                                <input type="email"
-                                    name="email"
-                                    id="email"
-                                    class="form-control @error('email') is-invalid @enderror"
-                                    value="{{ old('email') }}"
-                                    placeholder="Contoh: admin@perusahaan.com"
-                                    maxlength="255">
-
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" name="email" id="email"
+                                    class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}"
+                                    placeholder="Masukkan Email" maxlength="255">
                                 @error('email')
-
-                                    <div class="invalid-feedback">
-                                        {{ $message }}
-                                    </div>
-
+                                    <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-
                             </div>
 
-                            {{-- PHONE --}}
-
+                            {{-- PHONE + STATUS PAJAK --}}
                             <div class="col-md-6">
-
-                                <label for="phone"
-                                    class="form-label">
-
-                                    No. Telp / WA
-
-                                </label>
-
-                                <input type="tel"
-                                    name="phone"
-                                    id="phone"
-                                    class="form-control @error('phone') is-invalid @enderror"
-                                    value="{{ old('phone') }}"
-                                    placeholder="Contoh: 081234567890"
-                                    maxlength="30">
-
+                                <label for="phone" class="form-label">No Telepon/Whatsapp</label>
+                                <input type="tel" name="phone" id="phone"
+                                    class="form-control @error('phone') is-invalid @enderror" value="{{ old('phone') }}"
+                                    placeholder="Masukkan No Telepon/Whatsapp" maxlength="30">
                                 @error('phone')
-
-                                    <div class="invalid-feedback">
-                                        {{ $message }}
-                                    </div>
-
+                                    <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
 
+                                <div class="mt-3">
+                                    <span class="form-label d-block">
+                                        Status Pajak <span class="text-danger">*</span>
+                                    </span>
+
+                                    @foreach (\App\Models\Customer::PPN_STATUSES as $value => $label)
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio" name="ppn_status" id="ppn_{{ $value }}"
+                                                value="{{ $value }}" required @checked(old('ppn_status', \App\Models\Customer::PPN_INCLUDE) === $value)>
+                                            <label class="form-check-label" for="ppn_{{ $value }}">
+                                                {{ $label }}
+                                            </label>
+                                        </div>
+                                    @endforeach
+
+                                    @error('ppn_status')
+                                        <div class="text-danger small">{{ $message }}</div>
+                                    @enderror
+                                </div>
                             </div>
 
                             {{-- ADDRESS --}}
-
-                            <div class="col-12">
-
-                                <label for="address"
-                                    class="form-label">
-
-                                    Alamat
-
+                            <div class="col-md-6">
+                                <label for="address" class="form-label">
+                                    Alamat <span class="text-danger">*</span>
                                 </label>
-
-                                <textarea name="address"
-                                    id="address"
+                                <textarea name="address" id="address" rows="4"
                                     class="form-control @error('address') is-invalid @enderror"
-                                    rows="3"
-                                    placeholder="Masukkan alamat lengkap Customer">{{ old('address') }}</textarea>
-
+                                    placeholder="Masukkan Alamat" required>{{ old('address') }}</textarea>
+                                <small class="text-muted fst-italic">Alamat untuk Penagihan Invoice</small>
                                 @error('address')
-
-                                    <div class="invalid-feedback">
-                                        {{ $message }}
-                                    </div>
-
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
                                 @enderror
-
                             </div>
 
                             {{-- NOTES --}}
 
                             <div class="col-12">
 
-                                <label for="notes"
-                                    class="form-label">
+                                <label for="notes" class="form-label">
 
                                     Catatan
 
                                 </label>
 
-                                <textarea name="notes"
-                                    id="notes"
-                                    class="form-control @error('notes') is-invalid @enderror"
+                                <textarea name="notes" id="notes" class="form-control @error('notes') is-invalid @enderror"
                                     rows="2"
                                     placeholder="Masukkan catatan tambahan jika diperlukan">{{ old('notes') }}</textarea>
 
@@ -390,8 +323,7 @@
 
                         </div>
 
-                        <span class="badge bg-primary-subtle text-primary"
-                            id="contact-counter">
+                        <span class="badge bg-primary-subtle text-primary" id="contact-counter">
 
                             0 Kontak
 
@@ -417,8 +349,7 @@
                         {{-- CONTACT HEADER --}}
                         {{-- ============================== --}}
 
-                        <div class="row g-2 mb-2 d-none d-md-flex"
-                            id="contact-header">
+                        <div class="row g-2 mb-2 d-none d-md-flex" id="contact-header">
 
                             <div class="col-md-4">
 
@@ -483,8 +414,7 @@
 
                             @foreach ($oldContacts as $index => $contact)
 
-                                <div class="contact-row mb-2"
-                                    data-contact-index="{{ $index }}">
+                                <div class="contact-row mb-2" data-contact-index="{{ $index }}">
 
                                     <div class="row g-2 align-items-start">
 
@@ -499,13 +429,10 @@
 
                                             </label>
 
-                                            <input type="text"
-                                                name="contacts[{{ $index }}][contact_name]"
+                                            <input type="text" name="contacts[{{ $index }}][contact_name]"
                                                 class="form-control contact-name @error('contacts.' . $index . '.contact_name') is-invalid @enderror"
                                                 value="{{ is_scalar($contact['contact_name'] ?? null) ? $contact['contact_name'] : '' }}"
-                                                placeholder="Nama kontak"
-                                                aria-label="Nama Kontak"
-                                                maxlength="255">
+                                                placeholder="Nama kontak" aria-label="Nama Kontak" maxlength="255">
 
                                             @error('contacts.' . $index . '.contact_name')
 
@@ -527,13 +454,10 @@
                                                 Jabatan
                                             </label>
 
-                                            <input type="text"
-                                                name="contacts[{{ $index }}][position]"
+                                            <input type="text" name="contacts[{{ $index }}][position]"
                                                 class="form-control contact-position @error('contacts.' . $index . '.position') is-invalid @enderror"
                                                 value="{{ is_scalar($contact['position'] ?? null) ? $contact['position'] : '' }}"
-                                                placeholder="Jabatan"
-                                                aria-label="Jabatan Kontak"
-                                                maxlength="100">
+                                                placeholder="Jabatan" aria-label="Jabatan Kontak" maxlength="100">
 
                                             @error('contacts.' . $index . '.position')
 
@@ -555,13 +479,10 @@
                                                 No. HP / WA
                                             </label>
 
-                                            <input type="tel"
-                                                name="contacts[{{ $index }}][phone]"
+                                            <input type="tel" name="contacts[{{ $index }}][phone]"
                                                 class="form-control contact-phone @error('contacts.' . $index . '.phone') is-invalid @enderror"
                                                 value="{{ is_scalar($contact['phone'] ?? null) ? $contact['phone'] : '' }}"
-                                                placeholder="Nomor HP / WA"
-                                                aria-label="Nomor HP atau WA Kontak"
-                                                maxlength="30">
+                                                placeholder="Nomor HP / WA" aria-label="Nomor HP atau WA Kontak" maxlength="30">
 
                                             @error('contacts.' . $index . '.phone')
 
@@ -579,14 +500,10 @@
 
                                         <div class="col-md-1">
 
-                                            <button type="button"
-                                                class="btn btn-soft-danger remove-contact w-100"
-                                                title="Hapus Kontak"
-                                                aria-label="Hapus Kontak">
+                                            <button type="button" class="btn btn-soft-danger remove-contact w-100"
+                                                title="Hapus Kontak" aria-label="Hapus Kontak">
 
-                                                <iconify-icon
-                                                    icon="solar:trash-bin-trash-linear"
-                                                    class="fs-18">
+                                                <iconify-icon icon="solar:trash-bin-trash-linear" class="fs-18">
                                                 </iconify-icon>
 
                                                 <span class="d-md-none ms-1">
@@ -609,12 +526,9 @@
                         {{-- EMPTY CONTACT STATE --}}
                         {{-- ============================== --}}
 
-                        <div id="contact-empty-state"
-                            class="customer-contact-empty text-center py-3 mb-3">
+                        <div id="contact-empty-state" class="customer-contact-empty text-center py-3 mb-3">
 
-                            <iconify-icon
-                                icon="solar:users-group-rounded-linear"
-                                class="text-muted mb-1"
+                            <iconify-icon icon="solar:users-group-rounded-linear" class="text-muted mb-1"
                                 style="font-size: 32px;">
                             </iconify-icon>
 
@@ -636,9 +550,7 @@
                                 class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
                                 id="add-contact">
 
-                                <iconify-icon
-                                    icon="solar:add-circle-linear"
-                                    class="fs-17">
+                                <iconify-icon icon="solar:add-circle-linear" class="fs-17">
                                 </iconify-icon>
 
                                 Tambah Kontak
@@ -689,9 +601,7 @@
                                     class="btn btn-primary d-inline-flex align-items-center justify-content-center gap-2"
                                     id="save-customer">
 
-                                    <iconify-icon
-                                        icon="solar:diskette-linear"
-                                        class="fs-18">
+                                    <iconify-icon icon="solar:diskette-linear" class="fs-18">
                                     </iconify-icon>
 
                                     Simpan Customer
@@ -703,9 +613,7 @@
                             <a href="{{ route('customers.index') }}"
                                 class="btn btn-light d-inline-flex align-items-center justify-content-center gap-2">
 
-                                <iconify-icon
-                                    icon="solar:close-circle-linear"
-                                    class="fs-18">
+                                <iconify-icon icon="solar:close-circle-linear" class="fs-18">
                                 </iconify-icon>
 
                                 Batal
@@ -775,9 +683,7 @@
 
                         <div class="d-flex align-items-start gap-2 mb-3">
 
-                            <iconify-icon
-                                icon="solar:info-circle-linear"
-                                class="text-primary fs-20 flex-shrink-0">
+                            <iconify-icon icon="solar:info-circle-linear" class="text-primary fs-20 flex-shrink-0">
                             </iconify-icon>
 
                             <div class="fs-13 text-muted">
@@ -792,9 +698,7 @@
 
                         <div class="d-flex align-items-start gap-2 mb-3">
 
-                            <iconify-icon
-                                icon="solar:lock-keyhole-linear"
-                                class="text-primary fs-20 flex-shrink-0">
+                            <iconify-icon icon="solar:lock-keyhole-linear" class="text-primary fs-20 flex-shrink-0">
                             </iconify-icon>
 
                             <div class="fs-13 text-muted">
@@ -808,9 +712,7 @@
 
                         <div class="d-flex align-items-start gap-2">
 
-                            <iconify-icon
-                                icon="solar:users-group-rounded-linear"
-                                class="text-primary fs-20 flex-shrink-0">
+                            <iconify-icon icon="solar:users-group-rounded-linear" class="text-primary fs-20 flex-shrink-0">
                             </iconify-icon>
 
                             <div class="fs-13 text-muted">
@@ -853,10 +755,7 @@
 
                     </label>
 
-                    <input type="text"
-                        class="form-control contact-name"
-                        placeholder="Nama kontak"
-                        aria-label="Nama Kontak"
+                    <input type="text" class="form-control contact-name" placeholder="Nama kontak" aria-label="Nama Kontak"
                         maxlength="255">
 
                 </div>
@@ -869,11 +768,8 @@
                         Jabatan
                     </label>
 
-                    <input type="text"
-                        class="form-control contact-position"
-                        placeholder="Jabatan"
-                        aria-label="Jabatan Kontak"
-                        maxlength="100">
+                    <input type="text" class="form-control contact-position" placeholder="Jabatan"
+                        aria-label="Jabatan Kontak" maxlength="100">
 
                 </div>
 
@@ -885,11 +781,8 @@
                         No. HP / WA
                     </label>
 
-                    <input type="tel"
-                        class="form-control contact-phone"
-                        placeholder="Nomor HP / WA"
-                        aria-label="Nomor HP atau WA Kontak"
-                        maxlength="30">
+                    <input type="tel" class="form-control contact-phone" placeholder="Nomor HP / WA"
+                        aria-label="Nomor HP atau WA Kontak" maxlength="30">
 
                 </div>
 
@@ -897,14 +790,10 @@
 
                 <div class="col-md-1">
 
-                    <button type="button"
-                        class="btn btn-soft-danger remove-contact w-100"
-                        title="Hapus Kontak"
+                    <button type="button" class="btn btn-soft-danger remove-contact w-100" title="Hapus Kontak"
                         aria-label="Hapus Kontak">
 
-                        <iconify-icon
-                            icon="solar:trash-bin-trash-linear"
-                            class="fs-18">
+                        <iconify-icon icon="solar:trash-bin-trash-linear" class="fs-18">
                         </iconify-icon>
 
                         <span class="d-md-none ms-1">
@@ -930,7 +819,6 @@
 @push('styles')
 
     <style>
-
         /* CUSTOMER CONTACT */
 
         .contact-row {
@@ -979,7 +867,6 @@
             }
 
         }
-
     </style>
 
 @endpush
@@ -1394,13 +1281,13 @@
                             saveButton.disabled = true;
 
                             saveButton.innerHTML = `
-                                <span class="spinner-border spinner-border-sm"
-                                    role="status"
-                                    aria-hidden="true">
-                                </span>
+                                    <span class="spinner-border spinner-border-sm"
+                                        role="status"
+                                        aria-hidden="true">
+                                    </span>
 
-                                Menyimpan...
-                            `;
+                                    Menyimpan...
+                                `;
 
                         }
 

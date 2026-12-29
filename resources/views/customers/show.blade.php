@@ -1,4 +1,3 @@
-
 @extends('layouts.larkon')
 
 @section('title', 'Detail Customer')
@@ -107,9 +106,7 @@
 
                 <div class="customer-avatar bg-{{ $typeClass }}-subtle text-{{ $typeClass }}">
 
-                    <iconify-icon
-                        icon="{{ $customerIcon }}"
-                        style="font-size: 36px;">
+                    <iconify-icon icon="{{ $customerIcon }}" style="font-size: 36px;">
                     </iconify-icon>
 
                 </div>
@@ -183,9 +180,7 @@
                     <a href="{{ route('customers.edit', $customer->id) }}"
                         class="btn btn-primary d-inline-flex align-items-center gap-2">
 
-                        <iconify-icon
-                            icon="solar:pen-linear"
-                            class="fs-18">
+                        <iconify-icon icon="solar:pen-linear" class="fs-18">
                         </iconify-icon>
 
                         Edit Customer
@@ -334,13 +329,10 @@
 
                                     <div class="d-flex align-items-center gap-2">
 
-                                        <iconify-icon
-                                            icon="solar:letter-linear"
-                                            class="fs-18 text-muted flex-shrink-0">
+                                        <iconify-icon icon="solar:letter-linear" class="fs-18 text-muted flex-shrink-0">
                                         </iconify-icon>
 
-                                        <a href="mailto:{{ $customer->email }}"
-                                            class="text-break">
+                                        <a href="mailto:{{ $customer->email }}" class="text-break">
 
                                             {{ $customer->email }}
 
@@ -372,9 +364,7 @@
 
                                     <div class="d-flex align-items-center gap-2">
 
-                                        <iconify-icon
-                                            icon="solar:phone-linear"
-                                            class="fs-18 text-muted flex-shrink-0">
+                                        <iconify-icon icon="solar:phone-linear" class="fs-18 text-muted flex-shrink-0">
                                         </iconify-icon>
 
                                         <span>
@@ -394,7 +384,32 @@
                             </div>
 
                         </div>
+                        {{-- STATUS PAJAK --}}
 
+                        <div class="col-md-6">
+
+                            <div class="detail-label">
+                                Status Pajak
+                            </div>
+
+                            <div class="detail-value">
+
+                                @php
+                                    $ppnClass = match ($customer->ppn_status) {
+                                        \App\Models\Customer::PPN_INCLUDE => 'success',
+                                        \App\Models\Customer::PPN_EXCLUDE => 'warning',
+                                        \App\Models\Customer::PPN_NONE => 'secondary',
+                                        default => 'danger',
+                                    };
+                                @endphp
+
+                                <span class="badge bg-{{ $ppnClass }}-subtle text-{{ $ppnClass }}">
+                                    {{ $customer->ppn_status_label }}
+                                </span>
+
+                            </div>
+
+                        </div>
                         {{-- ADDRESS --}}
 
                         <div class="col-12">
@@ -463,8 +478,7 @@
 
                                 <tr>
 
-                                    <th class="text-center"
-                                        style="width: 60px;">
+                                    <th class="text-center" style="width: 60px;">
 
                                         No.
 
@@ -538,9 +552,7 @@
 
                                                 <div class="d-flex align-items-center gap-2">
 
-                                                    <iconify-icon
-                                                        icon="solar:phone-linear"
-                                                        class="fs-16 text-muted">
+                                                    <iconify-icon icon="solar:phone-linear" class="fs-16 text-muted">
                                                     </iconify-icon>
 
                                                     <span>
@@ -577,9 +589,7 @@
 
                         <div class="customer-empty-state text-center py-4">
 
-                            <iconify-icon
-                                icon="solar:users-group-rounded-linear"
-                                class="text-muted mb-2"
+                            <iconify-icon icon="solar:users-group-rounded-linear" class="text-muted mb-2"
                                 style="font-size: 48px;">
                             </iconify-icon>
 
@@ -598,9 +608,7 @@
                                 <a href="{{ route('customers.edit', $customer->id) }}"
                                     class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1">
 
-                                    <iconify-icon
-                                        icon="solar:add-circle-linear"
-                                        class="fs-17">
+                                    <iconify-icon icon="solar:add-circle-linear" class="fs-17">
                                     </iconify-icon>
 
                                     Tambah Kontak
@@ -671,9 +679,7 @@
 
                                         <div class="summary-icon bg-primary-subtle text-primary">
 
-                                            <iconify-icon
-                                                icon="solar:clipboard-list-bold-duotone"
-                                                class="fs-28">
+                                            <iconify-icon icon="solar:clipboard-list-bold-duotone" class="fs-28">
                                             </iconify-icon>
 
                                         </div>
@@ -712,9 +718,7 @@
 
                                         <div class="summary-icon bg-warning-subtle text-warning">
 
-                                            <iconify-icon
-                                                icon="solar:clock-circle-bold-duotone"
-                                                class="fs-28">
+                                            <iconify-icon icon="solar:clock-circle-bold-duotone" class="fs-28">
                                             </iconify-icon>
 
                                         </div>
@@ -753,9 +757,7 @@
 
                                         <div class="summary-icon bg-success-subtle text-success">
 
-                                            <iconify-icon
-                                                icon="solar:check-circle-bold-duotone"
-                                                class="fs-28">
+                                            <iconify-icon icon="solar:check-circle-bold-duotone" class="fs-28">
                                             </iconify-icon>
 
                                         </div>
@@ -794,9 +796,7 @@
 
                                         <div class="summary-icon bg-danger-subtle text-danger">
 
-                                            <iconify-icon
-                                                icon="solar:close-circle-bold-duotone"
-                                                class="fs-28">
+                                            <iconify-icon icon="solar:close-circle-bold-duotone" class="fs-28">
                                             </iconify-icon>
 
                                         </div>
@@ -813,9 +813,7 @@
 
                         <div class="d-flex align-items-start gap-2 mt-3">
 
-                            <iconify-icon
-                                icon="solar:info-circle-linear"
-                                class="fs-18 text-muted flex-shrink-0">
+                            <iconify-icon icon="solar:info-circle-linear" class="fs-18 text-muted flex-shrink-0">
                             </iconify-icon>
 
                             <small class="text-muted">
@@ -831,10 +829,7 @@
 
                             <div class="customer-empty-state text-center py-3 mt-3">
 
-                                <iconify-icon
-                                    icon="solar:clipboard-list-linear"
-                                    class="text-muted mb-1"
-                                    style="font-size: 32px;">
+                                <iconify-icon icon="solar:clipboard-list-linear" class="text-muted mb-1" style="font-size: 32px;">
                                 </iconify-icon>
 
                                 <p class="text-muted fs-13 mb-0">
@@ -885,9 +880,7 @@
                             <a href="{{ route('customers.edit', $customer->id) }}"
                                 class="btn btn-primary d-inline-flex align-items-center justify-content-center gap-2">
 
-                                <iconify-icon
-                                    icon="solar:pen-linear"
-                                    class="fs-18">
+                                <iconify-icon icon="solar:pen-linear" class="fs-18">
                                 </iconify-icon>
 
                                 Edit Customer
@@ -899,9 +892,7 @@
                         <a href="{{ route('customers.index') }}"
                             class="btn btn-light d-inline-flex align-items-center justify-content-center gap-2">
 
-                            <iconify-icon
-                                icon="solar:arrow-left-linear"
-                                class="fs-18">
+                            <iconify-icon icon="solar:arrow-left-linear" class="fs-18">
                             </iconify-icon>
 
                             Kembali
@@ -1032,8 +1023,7 @@
                                 @if ($audit['user']->profile_photo)
 
                                     <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($audit['user']->profile_photo) }}"
-                                        alt="{{ $audit['user']->name }}"
-                                        class="audit-avatar rounded-circle">
+                                        alt="{{ $audit['user']->name }}" class="audit-avatar rounded-circle">
 
                                 @else
 
@@ -1069,9 +1059,7 @@
 
                                 <div class="audit-avatar audit-avatar-initial bg-secondary-subtle text-secondary">
 
-                                    <iconify-icon
-                                        icon="solar:user-rounded-linear"
-                                        class="fs-20">
+                                    <iconify-icon icon="solar:user-rounded-linear" class="fs-20">
                                     </iconify-icon>
 
                                 </div>
@@ -1096,9 +1084,7 @@
 
                         <div class="d-flex align-items-start gap-2">
 
-                            <iconify-icon
-                                icon="solar:calendar-date-linear"
-                                class="fs-18 text-muted flex-shrink-0">
+                            <iconify-icon icon="solar:calendar-date-linear" class="fs-18 text-muted flex-shrink-0">
                             </iconify-icon>
 
                             <div>
@@ -1157,9 +1143,7 @@
 
                     <div class="d-flex align-items-start gap-2 mb-3">
 
-                        <iconify-icon
-                            icon="solar:lock-keyhole-linear"
-                            class="fs-20 text-primary flex-shrink-0">
+                        <iconify-icon icon="solar:lock-keyhole-linear" class="fs-20 text-primary flex-shrink-0">
                         </iconify-icon>
 
                         <div class="text-muted fs-13">
@@ -1173,9 +1157,7 @@
 
                     <div class="d-flex align-items-start gap-2 mb-3">
 
-                        <iconify-icon
-                            icon="solar:users-group-rounded-linear"
-                            class="fs-20 text-primary flex-shrink-0">
+                        <iconify-icon icon="solar:users-group-rounded-linear" class="fs-20 text-primary flex-shrink-0">
                         </iconify-icon>
 
                         <div class="text-muted fs-13">
@@ -1189,9 +1171,7 @@
 
                     <div class="d-flex align-items-start gap-2">
 
-                        <iconify-icon
-                            icon="solar:history-linear"
-                            class="fs-20 text-primary flex-shrink-0">
+                        <iconify-icon icon="solar:history-linear" class="fs-20 text-primary flex-shrink-0">
                         </iconify-icon>
 
                         <div class="text-muted fs-13">
@@ -1221,7 +1201,6 @@
 @push('styles')
 
     <style>
-
         /* CUSTOMER HEADER */
 
         .customer-avatar {
@@ -1356,7 +1335,6 @@
             }
 
         }
-
     </style>
 
 @endpush

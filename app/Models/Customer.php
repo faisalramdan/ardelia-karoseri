@@ -49,6 +49,10 @@ class Customer extends Model
 
     ];
 
+    public const PPN_INCLUDE = 'include';
+    public const PPN_EXCLUDE = 'exclude';
+    public const PPN_NONE = 'non_ppn';
+
     // ==========================================
     // FILLABLE
     // ==========================================
@@ -74,6 +78,7 @@ class Customer extends Model
         'created_by',
 
         'updated_by',
+        'ppn_status'
 
     ];
 
@@ -196,5 +201,14 @@ class Customer extends Model
             JobOrder::class,
             'customer_id'
         );
+    }
+    public const PPN_STATUSES = [
+        self::PPN_INCLUDE => 'Include',
+        self::PPN_EXCLUDE => 'Exclude',
+        self::PPN_NONE => 'Non PPN',
+    ];
+    public function getPpnStatusLabelAttribute(): string
+    {
+        return self::PPN_STATUSES[$this->ppn_status] ?? 'Belum Ditentukan';
     }
 }

@@ -349,6 +349,7 @@ class JobOrderController extends Controller
                 'id',
                 'customer_code',
                 'customer_name',
+                'ppn_status',
             ])
             ->orderBy('customer_name')
             ->get();
@@ -461,7 +462,7 @@ class JobOrderController extends Controller
                 // ==================================
                 // SIMPAN JOB ORDER
                 // ==================================
-
+                $validated['ppn_status'] = Customer::find($validated['customer_id'] ?? null)?->ppn_status;
                 $jobOrder = JobOrder::create([
 
                     ...$validated,
@@ -589,12 +590,18 @@ class JobOrderController extends Controller
             'updated_by',
             'created_at',
             'updated_at',
+
+            'consumer_name',
+            'ppn_status',
+            'job_description',
         ];
 
         // Harga hanya diambil jika user memiliki permission.
 
         if ($canViewPrice) {
             $columns[] = 'project_price';
+            $columns[] = 'karoseri_price';
+            $columns[] = 'price_difference';
         }
 
         // ==========================================
@@ -815,12 +822,17 @@ class JobOrderController extends Controller
             'updated_by',
             'created_at',
             'updated_at',
+            'consumer_name',
+            'ppn_status',
+            'job_description',
 
         ];
 
         if ($canViewPrice) {
 
             $columns[] = 'project_price';
+            $columns[] = 'karoseri_price';
+            $columns[] = 'price_difference';
 
         }
 
@@ -902,6 +914,7 @@ class JobOrderController extends Controller
                 'customer_code',
                 'customer_name',
                 'status',
+                'ppn_status',
 
             ])
             ->where(function ($query) use ($selectedCustomerIds) {
@@ -1176,7 +1189,9 @@ class JobOrderController extends Controller
                 // Update Job Order
 
                 $jobOrder->fill($validated);
-
+                if ($jobOrder->isDirty('customer_id') || blank($jobOrder->ppn_status)) {
+                    $jobOrder->ppn_status = Customer::find($jobOrder->customer_id)?->ppn_status;
+                }
                 if ($jobOrder->isDirty()) {
 
                     $jobOrder->save();
@@ -1812,6 +1827,10 @@ class JobOrderController extends Controller
             'created_at',
             'updated_at',
 
+            'consumer_name',
+            'ppn_status',
+            'job_description',
+
         ];
 
         // Harga hanya diambil jika memiliki permission.
@@ -1819,6 +1838,8 @@ class JobOrderController extends Controller
         if ($canViewPrice) {
 
             $columns[] = 'project_price';
+            $columns[] = 'karoseri_price';
+            $columns[] = 'price_difference';
 
         }
 
@@ -1949,15 +1970,10 @@ class JobOrderController extends Controller
             $user->can('job-orders.edit-price');
 
         if (
-            array_key_exists('project_price', $data) &&
-            !$canEditPrice
+            array_intersect_key($data, array_flip(['project_price', 'karoseri_price', 'price_difference']))
+            && !$canEditPrice
         ) {
-
-            abort(
-                403,
-                'Anda tidak memiliki akses untuk mengubah Harga Project.'
-            );
-
+            abort(403, 'Anda tidak memiliki akses untuk mengubah harga.');
         }
 
         // ==========================================
@@ -2008,7 +2024,7 @@ class JobOrderController extends Controller
 
         if ($locks['lock_price']) {
 
-            $lockedFields[] = 'project_price';
+            array_push($lockedFields, 'project_price', 'karoseri_price', 'price_difference');
 
         }
 
@@ -2039,6 +2055,8 @@ class JobOrderController extends Controller
             'request_date' => 'Tanggal Surat',
 
             'project_price' => 'Harga Project',
+            'karoseri_price' => 'Harga Karoseri',
+            'price_difference' => 'Selisih Harga',
 
         ];
 

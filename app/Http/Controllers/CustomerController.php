@@ -993,6 +993,7 @@ class CustomerController extends Controller
 
             'customer_name' =>
                 $validated['customer_name'],
+
             'ppn_status' => $validated['ppn_status'],
 
             'email' =>

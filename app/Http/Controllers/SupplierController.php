@@ -3,11 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Supplier;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class SupplierController extends Controller
 {
+    private const CODE_PREFIX = 'SUP-';
 
     public function index(Request $request)
     {
@@ -29,35 +30,33 @@ class SupplierController extends Controller
         return view('suppliers.index', compact('suppliers'));
     }
 
-
     public function create()
     {
-        return view('suppliers.create');
+        // Hanya pratinjau; kode final dibuat saat disimpan
+        $nextCode = $this->generateCode();
+
+        return view('suppliers.create', compact('nextCode'));
     }
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'supplier_code' => 'required|string|max:50|unique:suppliers,supplier_code',
-            'supplier_name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:30',
-            'address' => 'nullable|string',
-            'notes' => 'nullable|string',
-            'status' => 'sometimes|boolean',
-        ]);
+        $validated = $request->validate($this->rules());
 
-        $validated['status'] = $request->has('status')
-            ? $request->boolean('status')
-            : true;
-
+        $validated['status'] = $request->boolean('status', true);
         $validated['created_by'] = auth()->id();
         $validated['updated_by'] = auth()->id();
 
-        Supplier::create($validated);
+        // Diulang bila dua user menyimpan bersamaan dan kodenya bentrok
+        $supplier = retry(
+            5,
+            fn() => Supplier::create($validated + ['supplier_code' => $this->generateCode()]),
+            100,
+            fn($e) => $e instanceof UniqueConstraintViolationException
+        );
 
         return redirect()
             ->route('suppliers.index')
-            ->with('success', 'Supplier berhasil ditambahkan.');
+            ->with('success', "Supplier {$supplier->supplier_code} berhasil ditambahkan.");
     }
 
     public function show(Supplier $supplier)
@@ -74,20 +73,8 @@ class SupplierController extends Controller
 
     public function update(Request $request, Supplier $supplier)
     {
-        $validated = $request->validate([
-            'supplier_code' => [
-                'required',
-                'string',
-                'max:50',
-                Rule::unique('suppliers', 'supplier_code')
-                    ->ignore($supplier->id),
-            ],
-            'supplier_name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:30',
-            'address' => 'nullable|string',
-            'notes' => 'nullable|string',
-            'status' => 'sometimes|boolean',
-        ]);
+        // supplier_code tidak divalidasi, jadi tidak bisa diubah
+        $validated = $request->validate($this->rules());
 
         if ($request->has('status')) {
             $validated['status'] = $request->boolean('status');
@@ -112,5 +99,27 @@ class SupplierController extends Controller
         return redirect()
             ->route('suppliers.index')
             ->with('success', 'Supplier berhasil dinonaktifkan.');
+    }
+
+    private function rules(): array
+    {
+        return [
+            'supplier_name' => 'required|string|max:255',
+            'phone' => 'nullable|string|max:30',
+            'address' => 'nullable|string',
+            'notes' => 'nullable|string',
+            'status' => 'sometimes|boolean',
+        ];
+    }
+
+    private function generateCode(): string
+    {
+        // Kode manual lama yang formatnya lain diabaikan
+        $last = Supplier::where('supplier_code', 'like', self::CODE_PREFIX . '%')
+            ->pluck('supplier_code')
+            ->map(fn($code) => (int) substr($code, strlen(self::CODE_PREFIX)))
+            ->max() ?? 0;
+
+        return self::CODE_PREFIX . str_pad($last + 1, 4, '0', STR_PAD_LEFT);
     }
 }

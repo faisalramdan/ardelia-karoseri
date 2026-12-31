@@ -5,7 +5,12 @@
 @section('content')
 
 @php
-    $moduleLabel = static fn($name) => in_array($name, ['JobOrder', 'JobOrderDocument', 'job-orders'], true) ? 'Job Order' : ($name ?? '-');
+    $moduleLabel = static fn($name) => match ($name) {
+        'JobOrder', 'JobOrderDocument', 'job-orders' => 'Job Order',
+        'PermintaanPembelian', 'permintaan pembelian', 'Permintaan Pembelian' => 'Permintaan Pembelian',
+        'PurchaseOrder', 'purchase order', 'Purchase Order' => 'Purchase Order',
+        default => $name ?? '-',
+    };
     $activityBadge = static fn($description) => match ($description) {
         'Created', 'Completed', 'Permission Assigned' => 'bg-success-subtle text-success',
         'Document Uploaded', 'Document Updated', 'Status Updated' => 'bg-info-subtle text-info',
@@ -69,7 +74,7 @@
                         <option value="">Semua Modul</option>
                         @foreach ($modules as $module)
                             <option value="{{ $module }}" {{ request('module') == $module ? 'selected' : '' }}>
-                                {{ $moduleLabel($module) }}
+                                {{ $module }}
                             </option>
                         @endforeach
                     </select>

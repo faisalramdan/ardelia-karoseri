@@ -90,6 +90,17 @@ class PermissionSeeder extends Seeder
                 'edit-price',
             ],
 
+            'permintaan-pembelian' => [
+                'view',
+                'detail',
+                'create',
+                'edit',
+                'delete',
+                'approval',
+                'reject',
+                'cancel',
+            ],
+
             // USER & ROLE MANAGEMENT
             'users' => $defaultActions,
 

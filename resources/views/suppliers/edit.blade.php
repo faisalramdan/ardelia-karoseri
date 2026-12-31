@@ -44,17 +44,8 @@
 
                             {{-- Kode Supplier --}}
                             <div class="col-md-6 mb-3">
-                                <label for="supplier_code" class="form-label">
-                                    Kode Supplier <span class="text-danger">*</span>
-                                </label>
-
-                                <input type="text"
-                                    class="form-control @error('supplier_code') is-invalid @enderror"
-                                    id="supplier_code"
-                                    name="supplier_code"
-                                    value="{{ old('supplier_code', $supplier->supplier_code) }}"
-                                    placeholder="Masukkan kode supplier"
-                                    required>
+                                <label class="form-label">Kode Supplier</label>
+<input type="text" class="form-control bg-light" value="{{ $supplier->supplier_code }}" readonly>
 
                                 @error('supplier_code')
                                     <div class="invalid-feedback">{{ $message }}</div>

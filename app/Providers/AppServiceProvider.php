@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Models\Customer;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderDetail;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\View;
@@ -28,6 +30,9 @@ use App\Models\LoginLog;
 use App\View\Composers\MenuComposer;
 use App\Models\JobOrder;
 use App\Models\JobOrderDocument;
+use App\Models\PermintaanPembelian;
+use App\Models\PermintaanPembelianDetail;
+
 
 
 class AppServiceProvider extends ServiceProvider
@@ -137,5 +142,9 @@ class AppServiceProvider extends ServiceProvider
         // Activity Log Job Order
         JobOrder::observe(ActivityLogObserver::class);
         JobOrderDocument::observe(ActivityLogObserver::class);
+        PermintaanPembelian::observe(ActivityLogObserver::class);
+        PermintaanPembelianDetail::observe(ActivityLogObserver::class);
+        PurchaseOrder::observe(ActivityLogObserver::class);
+        PurchaseOrderDetail::observe(ActivityLogObserver::class);
     }
 }

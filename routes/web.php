@@ -15,6 +15,8 @@ use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\PicController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\JobOrderController;
+use App\Http\Controllers\PermintaanPembelianController;
+use App\Http\Controllers\PurchaseOrderController;
 
 // Redirect halaman utama
 Route::get('/', function () {
@@ -392,6 +394,73 @@ Route::middleware('auth')->group(function () {
                 ->whereNumber('jobOrder')
                 ->name('print');
 
+        });
+    // Permintaan Pembelian
+    Route::prefix('permintaan-pembelian')
+        ->name('permintaan-pembelian.')
+        ->controller(PermintaanPembelianController::class)
+        ->group(function () {
+
+            Route::get('/', 'index')->name('index')->middleware('permission:permintaan-pembelian.view');
+            Route::get('/create', 'create')->name('create')->middleware('permission:permintaan-pembelian.create');
+            Route::post('/', 'store')->name('store')->middleware('permission:permintaan-pembelian.create');
+            Route::get('/{pp}', 'show')->name('show')->middleware('permission:permintaan-pembelian.detail');
+            Route::get('/{pp}/edit', 'edit')->name('edit')->middleware('permission:permintaan-pembelian.edit');
+            Route::put('/{pp}', 'update')->name('update')->middleware('permission:permintaan-pembelian.edit');
+            Route::post('/{pp}/proses', 'proses')->name('proses')->middleware('permission:permintaan-pembelian.approval');
+            Route::post('{pp}/batal', [PermintaanPembelianController::class, 'batal'])
+                ->middleware('can:permintaan-pembelian.edit')
+                ->name('batal');
+            Route::get('/{pp}/print', 'print')->name('print')->middleware('permission:permintaan-pembelian.print');
+
+        });
+
+    // Purchase Order
+    Route::prefix('purchase-orders')
+        ->name('purchase-orders.')
+        ->controller(\App\Http\Controllers\PurchaseOrderController::class)
+        ->group(function () {
+
+            Route::get('/', 'index')
+                ->middleware('permission:purchase-orders.view')
+                ->name('index');
+
+            Route::get('/create', 'create')
+                ->middleware('permission:purchase-orders.create')
+                ->name('create');
+
+            Route::post('/', 'store')
+                ->middleware('permission:purchase-orders.create')
+                ->name('store');
+
+            Route::get('/{purchaseOrder}', 'show')
+                ->middleware('permission:purchase-orders.detail')
+                ->whereNumber('purchaseOrder')
+                ->name('show');
+
+            Route::get('/{purchaseOrder}/edit', 'edit')
+                ->middleware('permission:purchase-orders.edit')
+                ->whereNumber('purchaseOrder')
+                ->name('edit');
+
+            Route::put('/{purchaseOrder}', 'update')
+                ->middleware('permission:purchase-orders.edit')
+                ->whereNumber('purchaseOrder')
+                ->name('update');
+
+            Route::post('/{purchaseOrder}/proses', 'proses')
+                ->middleware('permission:purchase-orders.approval')
+                ->whereNumber('purchaseOrder')
+                ->name('proses');
+
+            Route::get('/{purchaseOrder}/print', 'print')
+                ->middleware('permission:purchase-orders.print')
+                ->whereNumber('purchaseOrder')
+                ->name('print');
+
+            Route::post('/{purchaseOrder}/proses', [PurchaseOrderController::class, 'proses'])
+                ->whereNumber('purchaseOrder')
+                ->name('proses');
         });
 
 

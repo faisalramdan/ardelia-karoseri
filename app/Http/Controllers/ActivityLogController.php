@@ -23,7 +23,34 @@ class ActivityLogController extends Controller
 
         // Filter berdasarkan modul
         if ($request->filled('module')) {
-            $query->where('log_name', $request->module);
+            $moduleAliases = [
+                'Permintaan Pembelian' => [
+                    'Permintaan Pembelian',
+                    'PermintaanPembelian',
+                    'permintaan pembelian',
+                    'permintaan-pembelian',
+                ],
+                'Purchase Order' => [
+                    'Purchase Order',
+                    'PurchaseOrder',
+                    'purchase order',
+                    'purchase-order',
+                ],
+                'Job Order' => [
+                    'Job Order',
+                    'JobOrder',
+                    'JobOrderDocument',
+                    'job-orders',
+                ],
+            ];
+
+            $selectedModule = $request->module;
+
+            if (isset($moduleAliases[$selectedModule])) {
+                $query->whereIn('log_name', $moduleAliases[$selectedModule]);
+            } else {
+                $query->where('log_name', $selectedModule);
+            }
         }
 
         // Filter berdasarkan aktivitas
@@ -46,11 +73,33 @@ class ActivityLogController extends Controller
         // Data untuk filter
         $users = User::orderBy('name')->get();
 
-        $modules = ActivityLog::select('log_name')
+        $rawModules = ActivityLog::select('log_name')
             ->whereNotNull('log_name')
             ->distinct()
             ->orderBy('log_name')
             ->pluck('log_name');
+
+        $modules = $rawModules
+            ->map(function ($name) {
+                return match ($name) {
+                    'PermintaanPembelian',
+                    'permintaan pembelian',
+                    'permintaan-pembelian' => 'Permintaan Pembelian',
+
+                    'PurchaseOrder',
+                    'purchase order',
+                    'purchase-order' => 'Purchase Order',
+
+                    'JobOrder',
+                    'JobOrderDocument',
+                    'job-orders' => 'Job Order',
+
+                    default => $name,
+                };
+            })
+            ->unique()
+            ->sort()
+            ->values();
 
         $activities = ActivityLog::select('description')
             ->whereNotNull('description')

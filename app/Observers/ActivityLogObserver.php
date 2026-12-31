@@ -7,6 +7,8 @@ use App\Models\JobOrder;
 use App\Models\JobOrderDocument;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
+use App\Models\PurchaseOrder;
+use App\Models\PermintaanPembelian;
 
 class ActivityLogObserver
 {
@@ -29,12 +31,12 @@ class ActivityLogObserver
     // UPDATED
     // ==========================================
 
+
     public function updated(Model $model): void
     {
         $changes = $model->getChanges();
 
         // Abaikan perubahan timestamp.
-
         unset($changes['updated_at']);
 
         if (empty($changes)) {
@@ -44,9 +46,7 @@ class ActivityLogObserver
         $original = [];
 
         foreach (array_keys($changes) as $key) {
-
             $original[$key] = $model->getRawOriginal($key);
-
         }
 
         $description = 'Updated';
@@ -56,8 +56,6 @@ class ActivityLogObserver
         // ==========================================
 
         if ($model instanceof JobOrder) {
-
-            // Perubahan status Job Order.
 
             if (array_key_exists('status', $changes)) {
 
@@ -80,6 +78,32 @@ class ActivityLogObserver
         }
 
         // ==========================================
+        // KHUSUS PURCHASE ORDER
+        // ==========================================
+
+        if ($model instanceof PurchaseOrder) {
+
+            if (array_key_exists('status', $changes)) {
+
+                $description = match ($changes['status']) {
+
+                    'approved' => 'Purchase Order Approved',
+
+                    'rejected' => 'Purchase Order Rejected',
+
+                    'cancelled' => 'Purchase Order Cancelled',
+
+                    'completed' => 'Purchase Order Completed',
+
+                    default => 'Purchase Order Status Updated',
+
+                };
+
+            }
+
+        }
+
+        // ==========================================
         // KHUSUS DOKUMEN JOB ORDER
         // ==========================================
 
@@ -87,6 +111,16 @@ class ActivityLogObserver
 
             $description = 'Document Updated';
 
+        }
+        if ($model instanceof PermintaanPembelian) {
+            if (array_key_exists('status', $changes)) {
+                $description = match ($changes['status']) {
+                    'approved' => 'Permintaan Pembelian Approved',
+                    'rejected' => 'Permintaan Pembelian Rejected',
+                    'selesai' => 'Permintaan Pembelian Selesai',
+                    default => 'Permintaan Pembelian Status Updated',
+                };
+            }
         }
 
         $this->writeLog($model, $description, [
@@ -97,6 +131,7 @@ class ActivityLogObserver
 
         ]);
     }
+
 
     // ==========================================
     // DELETED
@@ -205,7 +240,11 @@ class ActivityLogObserver
         // NAMA MODUL
         // ==========================================
 
-        $logName = class_basename($model);
+        $logName = match (true) {
+            $model instanceof PermintaanPembelian => 'Permintaan Pembelian',
+            $model instanceof PurchaseOrder => 'Purchase Order',
+            default => class_basename($model),
+        };
 
         // ==========================================
         // REFERENSI JOB ORDER
